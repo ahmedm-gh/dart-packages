@@ -8,7 +8,7 @@ sealed class DependencyBoxRegistration<T extends Object, A> {
   const DependencyBoxRegistration();
 
   /// Creates an eager singleton registration.
-  const factory DependencyBoxRegistration.singleton(
+  factory DependencyBoxRegistration.singleton(
     T instance, {
     FutureOr<void> Function(T instance)? onDispose,
   }) = _SingletonRegistration<T, A>;
@@ -54,21 +54,12 @@ sealed class DependencyBoxRegistration<T extends Object, A> {
   /// Returns `true` if this registration is currently in the process of resolving.
   bool get isResolving => false;
 
-  /// Resolves the instance within [container], executing [onCreated] on initial instantiation.
-  T resolve(
-    DependencyBox container,
-    void Function(T instance) onCreated, [
-    Object? args,
-  ]);
+  /// Resolves the instance within [container].
+  T resolve(DependencyBox container, [Object? args]);
 
-  /// Resolves the instance asynchronously within [container], executing [onCreated]
-  /// on initial instantiation.
-  Future<T> resolveAsync(
-    DependencyBox container,
-    void Function(T instance) onCreated, [
-    Object? args,
-  ]) {
-    return Future<T>.sync(() => resolve(container, onCreated, args));
+  /// Resolves the instance asynchronously within [container].
+  Future<T> resolveAsync(DependencyBox container, [Object? args]) {
+    return Future<T>.sync(() => resolve(container, args));
   }
 
   /// Returns the current instantiated object, if available.
@@ -80,10 +71,13 @@ sealed class DependencyBoxRegistration<T extends Object, A> {
 
 final class _SingletonRegistration<T extends Object, A>
     extends DependencyBoxRegistration<T, A> {
-  const _SingletonRegistration(this.instance, {this.onDispose});
+  _SingletonRegistration(this.instance, {this.onDispose});
 
   final T instance;
   final FutureOr<void> Function(T instance)? onDispose;
+
+  /// Completed future reused by every [resolveAsync] call.
+  Future<T>? _future;
 
   @override
   String get kind => 'Singleton';
@@ -94,21 +88,13 @@ final class _SingletonRegistration<T extends Object, A>
   }
 
   @override
-  T resolve(
-    DependencyBox container,
-    void Function(T instance) onCreated, [
-    Object? args,
-  ]) {
+  T resolve(DependencyBox container, [Object? args]) {
     return instance;
   }
 
   @override
-  Future<T> resolveAsync(
-    DependencyBox container,
-    void Function(T instance) onCreated, [
-    Object? args,
-  ]) {
-    return Future<T>.value(instance);
+  Future<T> resolveAsync(DependencyBox container, [Object? args]) {
+    return _future ??= Future<T>.value(instance);
   }
 
   @override
@@ -150,11 +136,7 @@ final class _LazySingletonRegistration<T extends Object, A>
   }
 
   @override
-  T resolve(
-    DependencyBox container,
-    void Function(T instance) onCreated, [
-    Object? args,
-  ]) {
+  T resolve(DependencyBox container, [Object? args]) {
     if (_instance case final cached?) {
       return cached;
     }
@@ -170,7 +152,6 @@ final class _LazySingletonRegistration<T extends Object, A>
       try {
         final instance = factory(container);
         _instance = instance;
-        onCreated(instance);
         return instance;
       } finally {
         _isResolving = false;
@@ -179,7 +160,6 @@ final class _LazySingletonRegistration<T extends Object, A>
 
     final instance = factory(container);
     _instance = instance;
-    onCreated(instance);
     return instance;
   }
 
@@ -225,11 +205,7 @@ final class _CachedFactoryRegistration<T extends Object, A>
   }
 
   @override
-  T resolve(
-    DependencyBox container,
-    void Function(T instance) onCreated, [
-    Object? args,
-  ]) {
+  T resolve(DependencyBox container, [Object? args]) {
     if (_weakRef?.target case final cached?) {
       return cached;
     }
@@ -256,7 +232,6 @@ final class _CachedFactoryRegistration<T extends Object, A>
           );
         }
         _weakRef = WeakReference<T>(instance);
-        onCreated(instance);
         return instance;
       } finally {
         _isResolving = false;
@@ -265,7 +240,6 @@ final class _CachedFactoryRegistration<T extends Object, A>
 
     final instance = factory(container);
     _weakRef = WeakReference<T>(instance);
-    onCreated(instance);
     return instance;
   }
 
@@ -305,13 +279,8 @@ final class _FactoryRegistration<T extends Object, A>
   }
 
   @override
-  T resolve(
-    DependencyBox container,
-    void Function(T instance) onCreated, [
-    Object? args,
-  ]) {
+  T resolve(DependencyBox container, [Object? args]) {
     final instance = factory(container);
-    onCreated(instance);
     return instance;
   }
 
@@ -334,11 +303,7 @@ final class _FactoryWithRegistration<T extends Object, A>
   }
 
   @override
-  T resolve(
-    DependencyBox container,
-    void Function(T instance) onCreated, [
-    Object? args,
-  ]) {
+  T resolve(DependencyBox container, [Object? args]) {
     final A typedArgs;
     if (DependencyBoxConfig.isDebug) {
       try {
@@ -354,7 +319,6 @@ final class _FactoryWithRegistration<T extends Object, A>
     }
 
     final instance = factory(container, typedArgs);
-    onCreated(instance);
     return instance;
   }
 
@@ -373,6 +337,9 @@ final class _AsyncSingletonRegistration<T extends Object, A>
   T? _instance;
   Completer<T>? _completer;
 
+  /// Completed future reused by every [resolveAsync] call once initialized.
+  Future<T>? _future;
+
   static const _asyncChainKey = #_dependency_box_async_chain;
 
   @override
@@ -387,11 +354,7 @@ final class _AsyncSingletonRegistration<T extends Object, A>
   }
 
   @override
-  T resolve(
-    DependencyBox container,
-    void Function(T instance) onCreated, [
-    Object? args,
-  ]) {
+  T resolve(DependencyBox container, [Object? args]) {
     if (_instance case final cached?) {
       return cached;
     }
@@ -403,11 +366,7 @@ final class _AsyncSingletonRegistration<T extends Object, A>
   }
 
   @override
-  Future<T> resolveAsync(
-    DependencyBox container,
-    void Function(T instance) onCreated, [
-    Object? args,
-  ]) {
+  Future<T> resolveAsync(DependencyBox container, [Object? args]) {
     if (DependencyBoxConfig.isDebug && container.isDisposed) {
       return Future<T>.error(
         DependencyBox.createError(
@@ -419,7 +378,7 @@ final class _AsyncSingletonRegistration<T extends Object, A>
     }
 
     if (_instance case final cached?) {
-      return Future<T>.value(cached);
+      return _future ??= Future<T>.value(cached);
     }
 
     final currentChain = DependencyBoxConfig.isDebug
@@ -453,7 +412,7 @@ final class _AsyncSingletonRegistration<T extends Object, A>
         ? [...?currentChain, id]
         : null;
 
-    runZoned(() async {
+    Future<void> initialize() async {
       try {
         final instance = await factory(container);
         if (DependencyBoxConfig.isDebug && identical(instance, null)) {
@@ -485,18 +444,26 @@ final class _AsyncSingletonRegistration<T extends Object, A>
 
         _instance = instance;
         _completer = null;
-        onCreated(instance);
         if (!completer.isCompleted) {
           completer.complete(instance);
         }
       } catch (error, stackTrace) {
         _completer = null;
         _instance = null;
+        _future = null;
         if (!completer.isCompleted) {
           completer.completeError(error, stackTrace);
         }
       }
-    }, zoneValues: nextChain != null ? {_asyncChainKey: nextChain} : null);
+    }
+
+    // The chain-tracking zone is only needed for debug cycle detection;
+    // forking a zone on every cold init is pure overhead in release builds.
+    if (nextChain == null) {
+      unawaited(initialize());
+    } else {
+      runZoned(initialize, zoneValues: {_asyncChainKey: nextChain});
+    }
 
     return completer.future;
   }

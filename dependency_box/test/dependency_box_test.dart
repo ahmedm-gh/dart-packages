@@ -3111,6 +3111,129 @@ void main() {
       },
     );
   });
+
+  group('resolution fast paths (1.2.2)', () {
+    test('getAsync reports a missing dependency through the future', () {
+      late Future<String> future;
+      // Must not throw synchronously.
+      expect(() => future = box.getAsync<String>(), returnsNormally);
+      expect(future, throwsA(isA<StateError>()));
+    });
+
+    test('getAsync reports a disposed container through the future', () async {
+      final child = box.createChild();
+      await child.dispose();
+      late Future<String> future;
+      expect(() => future = child.getAsync<String>(), returnsNormally);
+      await expectLater(future, throwsA(isA<StateError>()));
+    });
+
+    test(
+      'tryGetAsync resolves null for missing and disposed lookups',
+      () async {
+        expect(await box.tryGetAsync<String>(), isNull);
+        expect(
+          await box.tryGetAsync<String>(scope: LookupScope.parent),
+          isNull,
+        );
+        final child = box.createChild();
+        await child.dispose();
+        expect(await child.tryGetAsync<String>(), isNull);
+      },
+    );
+
+    test('not-found messages keep their scope boundary wording', () {
+      final child = box.createChild();
+      String messageOf(void Function() body) {
+        try {
+          body();
+        } on StateError catch (e) {
+          return e.message;
+        }
+        fail('expected a StateError');
+      }
+
+      expect(
+        messageOf(() => child.get<String>(scope: LookupScope.local)),
+        startsWith('No local registration found for type String'),
+      );
+      expect(
+        messageOf(() => child.get<String>(scope: LookupScope.parent)),
+        startsWith('No local registration found for type String'),
+      );
+      expect(
+        messageOf(() => box.get<String>(scope: LookupScope.parent)),
+        startsWith('No registration found for type String'),
+      );
+      expect(
+        messageOf(() => child.get<String>(scope: LookupScope.root, key: 'k')),
+        'No root registration found for type String with key "k"',
+      );
+      expect(
+        messageOf(() => child.get<String>(scope: LookupScope.ancestors)),
+        startsWith('No registration found for type String'),
+      );
+    });
+
+    test('getAsync reuses the completed future of resolved singletons', () {
+      box.addSingleton<String>('eager');
+      expect(identical(box.getAsync<String>(), box.getAsync<String>()), isTrue);
+    });
+
+    test(
+      'async singleton retries cleanly after a failed initialization',
+      () async {
+        var attempts = 0;
+        box.addAsyncSingleton<String>((_) async {
+          attempts++;
+          if (attempts == 1) throw Exception('first attempt fails');
+          return 'ok';
+        });
+
+        await expectLater(box.getAsync<String>(), throwsA(isA<Exception>()));
+        expect(await box.getAsync<String>(), 'ok');
+        expect(await box.getAsync<String>(), 'ok');
+        expect(attempts, 2);
+      },
+    );
+
+    test('keyed inherited lookup walks every ancestor', () async {
+      box.addSingleton<String>('root-value', key: 'k');
+      var scope = box;
+      for (var i = 0; i < 6; i++) {
+        scope = scope.createChild(name: 'level-$i');
+      }
+      expect(scope.get<String>(key: 'k'), 'root-value');
+      expect(await scope.getAsync<String>(key: 'k'), 'root-value');
+      expect(scope.tryGet<String>(key: 'missing'), isNull);
+    });
+
+    test('lazy factories resolve against the owning scope', () {
+      box.addSingleton<int>(1);
+      box.addLazySingleton<String>((c) => 'root sees ${c.get<int>()}');
+      final child = box.createChild()..addSingleton<int>(2);
+      expect(child.get<String>(), 'root sees 1');
+    });
+
+    test('root is cached and stable across a deep hierarchy', () {
+      var scope = box;
+      for (var i = 0; i < 10; i++) {
+        scope = scope.createChild();
+        expect(identical(scope.root, box), isTrue);
+      }
+      box.addSingleton<String>('at-root');
+      expect(scope.get<String>(scope: LookupScope.root), 'at-root');
+      expect(scope.tryGet<int>(scope: LookupScope.root), isNull);
+    });
+
+    test('disposing a single registration still runs its hooks', () async {
+      final child = box.createChild();
+      var disposed = 0;
+      child.addSingleton<String>('x', onDispose: (_) => disposed++);
+      await child.dispose();
+      expect(disposed, 1);
+    });
+  });
 }
 
 enum _TestEnv { prod, dev, staging }

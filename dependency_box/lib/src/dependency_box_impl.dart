@@ -19,13 +19,21 @@ class DependencyBoxImpl extends DependencyBox {
   final String? _name;
   final int _depth;
 
+  /// The root of this hierarchy, or `null` when this container is the root.
+  final DependencyBoxImpl? _root;
+
   Set<DependencyBoxImpl>? _children;
   Future<void>? _disposalFuture;
 
-  DependencyBoxImpl({String? name}) : _parent = null, _name = name, _depth = 0;
+  DependencyBoxImpl({String? name})
+    : _parent = null,
+      _root = null,
+      _name = name,
+      _depth = 0;
 
   DependencyBoxImpl.child({required DependencyBox parent, String? name})
     : _parent = parent as DependencyBoxImpl,
+      _root = parent.root,
       _name = name,
       _depth = parent.depth + 1 {
     _initChild();
@@ -80,13 +88,7 @@ class DependencyBoxImpl extends DependencyBox {
   }
 
   @override
-  DependencyBoxImpl get root {
-    var current = this;
-    while (current._parent != null) {
-      current = current._parent!;
-    }
-    return current;
-  }
+  DependencyBoxImpl get root => _root ?? this;
 
   @override
   int get depth => _depth;
@@ -518,6 +520,17 @@ class DependencyBoxImpl extends DependencyBox {
   @override
   int get length => _container.length;
 
+  String _notFoundMessage(Type type, Object? key, LookupScope scope) {
+    final boundary = switch (scope) {
+      LookupScope.local => 'local ',
+      LookupScope.parent when _parent != null => 'local ',
+      LookupScope.root => 'root ',
+      _ => '',
+    };
+    return 'No ${boundary}registration found for type $type'
+        '${key != null ? ' with key "$key"' : ''}';
+  }
+
   @override
   T get<T extends Object>({
     Object? args,
@@ -533,46 +546,30 @@ class DependencyBoxImpl extends DependencyBox {
 
     final id = BoxDependencyRef.from<T>(key);
 
+    // Local fast path: the overwhelmingly common case.
+    DependencyBoxImpl? box;
     if (scope == LookupScope.inherited || scope == LookupScope.local) {
       if (_container[id] case final registration?) {
-        return registration.resolve(this, (_) {}, args) as T;
+        return registration.resolve(this, args) as T;
       }
-      if (scope == LookupScope.local) {
-        return DependencyBox.throwError(
-          'No local registration found for type $T${key != null ? ' with key "$key"' : ''}',
-          DependencyBoxError.notFound,
-        );
-      }
+      box = scope == LookupScope.inherited ? _parent : null;
+    } else {
+      box = scope == LookupScope.root ? root : _parent;
     }
 
-    if (scope == LookupScope.root) {
-      if (identical(this, root)) {
-        if (_container[id] case final registration?) {
-          return registration.resolve(this, (_) {}, args) as T;
-        }
-      } else {
-        return root.get<T>(args: args, key: key, scope: LookupScope.local);
+    // Iterative upward walk: the id is computed once for the whole hierarchy.
+    final cascade =
+        scope == LookupScope.inherited || scope == LookupScope.ancestors;
+    while (box != null) {
+      if (box._container[id] case final registration?) {
+        return registration.resolve(box, args) as T;
       }
-      return DependencyBox.throwError(
-        'No root registration found for type $T${key != null ? ' with key "$key"' : ''}',
-        DependencyBoxError.notFound,
-      );
+      if (!cascade) break;
+      box = box._parent;
     }
 
-    if (_parent case final parent?) {
-      return parent.get<T>(
-        args: args,
-        key: key,
-        scope: switch (scope) {
-          LookupScope.parent => LookupScope.local,
-          LookupScope.ancestors => LookupScope.inherited,
-          _ => LookupScope.inherited,
-        },
-      );
-    }
-
-    return DependencyBox.throwError(
-      'No registration found for type $T${key != null ? ' with key "$key"' : ''}',
+    DependencyBox.throwError(
+      _notFoundMessage(T, key, scope),
       DependencyBoxError.notFound,
     );
   }
@@ -582,59 +579,50 @@ class DependencyBoxImpl extends DependencyBox {
     Object? args,
     Object? key,
     LookupScope scope = LookupScope.inherited,
-  }) async {
+  }) {
+    // Not `async`: returning the registration's future directly avoids an
+    // extra state machine, future, and microtask hop per call. Failures are
+    // still reported through the returned future, never thrown synchronously.
     if (DependencyBoxConfig.isDebug && _isDisposed) {
-      DependencyBox.throwError(
-        'Cannot resolve dependency from a disposed DependencyBox.',
-        DependencyBoxError.disposed,
+      return Future<T>.error(
+        DependencyBox.createError(
+          'Cannot resolve dependency from a disposed DependencyBox.',
+          DependencyBoxError.disposed,
+        ),
+        StackTrace.current,
       );
     }
 
     final id = BoxDependencyRef.from<T>(key);
 
+    // Local fast path: the overwhelmingly common case.
+    DependencyBoxImpl? box;
     if (scope == LookupScope.inherited || scope == LookupScope.local) {
       if (_container[id] case final registration?) {
-        final instance = await registration.resolveAsync(this, (_) {}, args);
-        return instance as T;
+        return registration.resolveAsync(this, args) as Future<T>;
       }
-      if (scope == LookupScope.local) {
-        return DependencyBox.throwError(
-          'No local registration found for type $T${key != null ? ' with key "$key"' : ''}',
-          DependencyBoxError.notFound,
-        );
-      }
+      box = scope == LookupScope.inherited ? _parent : null;
+    } else {
+      box = scope == LookupScope.root ? root : _parent;
     }
 
-    if (scope == LookupScope.root) {
-      if (identical(this, root)) {
-        if (_container[id] case final registration?) {
-          final instance = await registration.resolveAsync(this, (_) {}, args);
-          return instance as T;
-        }
-      } else {
-        return root.getAsync<T>(args: args, key: key, scope: LookupScope.local);
+    // Iterative upward walk: the id is computed once for the whole hierarchy.
+    final cascade =
+        scope == LookupScope.inherited || scope == LookupScope.ancestors;
+    while (box != null) {
+      if (box._container[id] case final registration?) {
+        return registration.resolveAsync(box, args) as Future<T>;
       }
-      return DependencyBox.throwError(
-        'No root registration found for type $T${key != null ? ' with key "$key"' : ''}',
+      if (!cascade) break;
+      box = box._parent;
+    }
+
+    return Future<T>.error(
+      DependencyBox.createError(
+        _notFoundMessage(T, key, scope),
         DependencyBoxError.notFound,
-      );
-    }
-
-    if (_parent case final parent?) {
-      return parent.getAsync<T>(
-        args: args,
-        key: key,
-        scope: switch (scope) {
-          LookupScope.parent => LookupScope.local,
-          LookupScope.ancestors => LookupScope.inherited,
-          _ => LookupScope.inherited,
-        },
-      );
-    }
-
-    return DependencyBox.throwError(
-      'No registration found for type $T${key != null ? ' with key "$key"' : ''}',
-      DependencyBoxError.notFound,
+      ),
+      StackTrace.current,
     );
   }
 
@@ -650,32 +638,26 @@ class DependencyBoxImpl extends DependencyBox {
 
     final id = BoxDependencyRef.from<T>(key);
 
+    // Local fast path: the overwhelmingly common case.
+    DependencyBoxImpl? box;
     if (scope == LookupScope.inherited || scope == LookupScope.local) {
       if (_container[id] case final registration?) {
-        return registration.resolve(this, (_) {}, args) as T;
+        return registration.resolve(this, args) as T;
       }
-      if (scope == LookupScope.local) {
-        return null;
-      }
+      box = scope == LookupScope.inherited ? _parent : null;
+    } else {
+      box = scope == LookupScope.root ? root : _parent;
     }
 
-    if (scope == LookupScope.root) {
-      if (identical(this, root)) {
-        return _container[id]?.resolve(this, (_) {}, args) as T?;
+    // Iterative upward walk: the id is computed once for the whole hierarchy.
+    final cascade =
+        scope == LookupScope.inherited || scope == LookupScope.ancestors;
+    while (box != null) {
+      if (box._container[id] case final registration?) {
+        return registration.resolve(box, args) as T;
       }
-      return root.tryGet<T>(args: args, key: key, scope: LookupScope.local);
-    }
-
-    if (_parent case final parent?) {
-      return parent.tryGet<T>(
-        args: args,
-        key: key,
-        scope: switch (scope) {
-          LookupScope.parent => LookupScope.local,
-          LookupScope.ancestors => LookupScope.inherited,
-          _ => LookupScope.inherited,
-        },
-      );
+      if (!cascade) break;
+      box = box._parent;
     }
 
     return null;
@@ -686,51 +668,36 @@ class DependencyBoxImpl extends DependencyBox {
     Object? args,
     Object? key,
     LookupScope scope = LookupScope.inherited,
-  }) async {
+  }) {
     if (_isDisposed) {
-      return null;
+      return Future<T?>.value();
     }
 
     final id = BoxDependencyRef.from<T>(key);
 
+    // Local fast path: the overwhelmingly common case.
+    DependencyBoxImpl? box;
     if (scope == LookupScope.inherited || scope == LookupScope.local) {
       if (_container[id] case final registration?) {
-        final instance = await registration.resolveAsync(this, (_) {}, args);
-        return instance as T;
+        return registration.resolveAsync(this, args) as Future<T>;
       }
-      if (scope == LookupScope.local) {
-        return null;
-      }
+      box = scope == LookupScope.inherited ? _parent : null;
+    } else {
+      box = scope == LookupScope.root ? root : _parent;
     }
 
-    if (scope == LookupScope.root) {
-      if (identical(this, root)) {
-        if (_container[id] case final registration?) {
-          final instance = await registration.resolveAsync(this, (_) {}, args);
-          return instance as T;
-        }
-        return null;
+    // Iterative upward walk: the id is computed once for the whole hierarchy.
+    final cascade =
+        scope == LookupScope.inherited || scope == LookupScope.ancestors;
+    while (box != null) {
+      if (box._container[id] case final registration?) {
+        return registration.resolveAsync(box, args) as Future<T>;
       }
-      return root.tryGetAsync<T>(
-        args: args,
-        key: key,
-        scope: LookupScope.local,
-      );
+      if (!cascade) break;
+      box = box._parent;
     }
 
-    if (_parent case final parent?) {
-      return parent.tryGetAsync<T>(
-        args: args,
-        key: key,
-        scope: switch (scope) {
-          LookupScope.parent => LookupScope.local,
-          LookupScope.ancestors => LookupScope.inherited,
-          _ => LookupScope.inherited,
-        },
-      );
-    }
-
-    return null;
+    return Future<T?>.value();
   }
 
   @override
@@ -749,10 +716,10 @@ class DependencyBoxImpl extends DependencyBox {
     if (scope == LookupScope.inherited || scope == LookupScope.local) {
       if (_multiContainer?[id] case final list?) {
         for (final r in list) {
-          local.add(r.resolve(this, (_) {}, args) as T);
+          local.add(r.resolve(this, args) as T);
         }
       } else if (_container[id] case final registration?) {
-        local.add(registration.resolve(this, (_) {}, args) as T);
+        local.add(registration.resolve(this, args) as T);
       }
       if (scope == LookupScope.local) {
         return local;
@@ -762,9 +729,9 @@ class DependencyBoxImpl extends DependencyBox {
     if (scope == LookupScope.root) {
       if (identical(this, root)) {
         if (_multiContainer?[id] case final list?) {
-          return [for (final r in list) r.resolve(this, (_) {}, args) as T];
+          return [for (final r in list) r.resolve(this, args) as T];
         } else if (_container[id] case final registration?) {
-          return [registration.resolve(this, (_) {}, args) as T];
+          return [registration.resolve(this, args) as T];
         }
         return const [];
       }
@@ -805,11 +772,11 @@ class DependencyBoxImpl extends DependencyBox {
     if (scope == LookupScope.inherited || scope == LookupScope.local) {
       if (_multiContainer?[id] case final list?) {
         for (final r in list) {
-          final instance = await r.resolveAsync(this, (_) {}, args);
+          final instance = await r.resolveAsync(this, args);
           local.add(instance as T);
         }
       } else if (_container[id] case final registration?) {
-        final instance = await registration.resolveAsync(this, (_) {}, args);
+        final instance = await registration.resolveAsync(this, args);
         local.add(instance as T);
       }
       if (scope == LookupScope.local) {
@@ -822,11 +789,11 @@ class DependencyBoxImpl extends DependencyBox {
         if (_multiContainer?[id] case final list?) {
           final result = <T>[];
           for (final r in list) {
-            result.add(await r.resolveAsync(this, (_) {}, args) as T);
+            result.add(await r.resolveAsync(this, args) as T);
           }
           return result;
         } else if (_container[id] case final registration?) {
-          final instance = await registration.resolveAsync(this, (_) {}, args);
+          final instance = await registration.resolveAsync(this, args);
           return [instance as T];
         }
         return const [];
@@ -953,11 +920,18 @@ class DependencyBoxImpl extends DependencyBox {
 
     // 3. Dispose local registrations
     if (_container.isNotEmpty || (_multiContainer?.isNotEmpty ?? false)) {
-      final disposedInstances = Set<Object>.identity();
+      // Duplicates are only possible with several entries (shared instances,
+      // multi-registrations, key-resolution aliases); skip the set otherwise.
+      final disposedInstances =
+          (_container.length > 1 || _multiContainer != null)
+          ? Set<Object>.identity()
+          : null;
 
       for (final reg in _container.values) {
         final inst = reg.currentInstance;
-        if (inst != null && !disposedInstances.add(inst)) {
+        if (inst != null &&
+            disposedInstances != null &&
+            !disposedInstances.add(inst)) {
           continue;
         }
         try {
@@ -975,7 +949,9 @@ class DependencyBoxImpl extends DependencyBox {
         for (final list in multiContainer.values) {
           for (final reg in list) {
             final inst = reg.currentInstance;
-            if (inst != null && !disposedInstances.add(inst)) {
+            if (inst != null &&
+                disposedInstances != null &&
+                !disposedInstances.add(inst)) {
               continue;
             }
             try {

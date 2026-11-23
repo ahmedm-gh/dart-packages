@@ -23,6 +23,58 @@ This document provides the authoritative, reproducible performance report and ar
 
 ---
 
+## 0. Version 1.2.2 Performance Update
+
+Version 1.2.2 reworks the resolution internals with no public API changes: `getAsync()`/`tryGetAsync()` return the registration's future directly (resolved singletons reuse one completed future), the debug-only cycle-detection `Zone` is no longer forked in release builds, hierarchy lookups compute the id once and walk ancestors iteratively with a cached `root`, and single-registration disposal skips the deduplication set.
+
+**Overall geometric-mean speedup vs `get_it 9.3.0`: 7.41× (1.2.1) → 8.28× (1.2.2).**
+
+**Methodology:** Native AOT, Dart SDK 3.14.0, Windows 11 Pro x64, 16 logical processors. Each workload was run in isolation (`--workload <id> --samples 20`), alternating 1.2.1 and 1.2.2 builds, 3 repetitions each; the table reports the median of the per-run medians. Isolated runs were used because running the full suite back-to-back was noticeably noisier on this machine. Run-to-run variation is roughly ±5–10% for sub-100 ns workloads, so changes inside that band (most registration rows and the missing-registration row) should be read as unchanged. Absolute numbers are not directly comparable with the sections below, which were recorded on Dart SDK 3.13.4.
+
+### Resolution
+
+| Workload | `get_it` | 1.2.1 | 1.2.2 | 1.2.1 vs `get_it` | 1.2.2 vs `get_it` | 1.2.1 → 1.2.2 |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Resolve Pre-Registered Singleton | 518.3 ns | 17.0 ns | **14.5 ns** | 30.53× | **35.67×** | -14% |
+| Resolve Cached Lazy Singleton | 517.2 ns | 16.9 ns | **14.5 ns** | 30.63× | **35.56×** | -14% |
+| Resolve Transient Factory | 523.9 ns | 21.0 ns | **17.5 ns** | 24.93× | **29.97×** | -17% |
+| Resolve Interface Mapping | 469.8 ns | 20.1 ns | **17.4 ns** | 23.37× | **26.95×** | -13% |
+| Resolve Keyed / Named Registration | 564.5 ns | 27.9 ns | **24.0 ns** | 20.23× | **23.57×** | -14% |
+| Resolve Parameterized Factory | 572.9 ns | 407.9 ns | **391.2 ns** | 1.40× | **1.46×** | -4% |
+| Resolve Shallow Graph (4 Direct Dependencies) | 2486.5 ns | 115.2 ns | **96.4 ns** | 21.59× | **25.80×** | -16% |
+| Resolve Deep 10-Level Chain Graph | 5260.9 ns | 261.7 ns | **224.4 ns** | 20.11× | **23.44×** | -14% |
+| Resolve Shared Graph (Diamond / Multi-Root) | 3392.8 ns | 137.4 ns | **117.5 ns** | 24.68× | **28.88×** | -15% |
+| Resolve Realistic Enterprise Graph (ViewModel Root) | 2654.4 ns | 115.7 ns | **95.1 ns** | 22.95× | **27.92×** | -18% |
+| Resolve Asynchronous Singleton | 772.0 ns | 258.0 ns | **50.3 ns** | 2.99× | **15.35×** | -81% |
+| Missing Registration Failure Path | 14.0 ns | 8.8 ns | **9.9 ns** | 1.59× | **1.42×** | +12% |
+
+### Registration & Scaling
+
+| Workload | `get_it` | 1.2.1 | 1.2.2 | 1.2.1 vs `get_it` | 1.2.2 vs `get_it` | 1.2.1 → 1.2.2 |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Empty Container Instantiation | 20.3 ns | 13.9 ns | **13.4 ns** | 1.46× | **1.51×** | -3% |
+| Register 1 Singleton | 217.5 ns | 94.3 ns | **98.3 ns** | 2.31× | **2.21×** | +4% |
+| Register 10 Singletons | 6183.0 ns | 921.5 ns | **953.8 ns** | 6.71× | **6.48×** | +4% |
+| Register 100 Singletons | 66.20 µs | 9125.5 ns | **9305.0 ns** | 7.25× | **7.11×** | +2% |
+| Register 1,000 Singletons (Scaling) | 686.62 µs | 95.78 µs | **96.61 µs** | 7.17× | **7.11×** | +1% |
+| Register 10,000 Singletons (Large Scale) | 9.87 ms | 1.86 ms | **1.97 ms** | 5.29× | **5.01×** | +6% |
+| Register 10 Lazy Singletons | 5840.6 ns | 853.9 ns | **875.9 ns** | 6.84× | **6.67×** | +3% |
+| Register 10 Factories | 5730.8 ns | 824.2 ns | **888.2 ns** | 6.95× | **6.45×** | +8% |
+| Register Interface to Implementation | 154.4 ns | 54.6 ns | **52.0 ns** | 2.83× | **2.97×** | -5% |
+| Register Keyed / Named Instances | 750.8 ns | 81.8 ns | **88.3 ns** | 9.18× | **8.51×** | +8% |
+| Register Parameterized Factory | 131.2 ns | 49.1 ns | **47.0 ns** | 2.67× | **2.79×** | -4% |
+| Register Deep 10-Level Chain Graph | 1508.0 ns | 477.3 ns | **474.4 ns** | 3.16× | **3.18×** | -1% |
+| Register Realistic Enterprise Application Graph | 1480.9 ns | 468.8 ns | **455.4 ns** | 3.16× | **3.25×** | -3% |
+
+### Lifecycle & Scoping
+
+| Workload | `get_it` | 1.2.1 | 1.2.2 | 1.2.1 vs `get_it` | 1.2.2 vs `get_it` | 1.2.1 → 1.2.2 |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Scoped Feature Lifecycle (Push, Resolve, Pop) | 1413.2 ns | 532.2 ns | **509.1 ns** | 2.66× | **2.78×** | -4% |
+| Weak-Reference Cached Factory Access | 529.6 ns | 17.1 ns | **15.7 ns** | 31.00× | **33.73×** | -8% |
+
+---
+
 ## 1. Test Environment & Methodology
 
 - **Dart SDK:** 3.13.4 (stable)

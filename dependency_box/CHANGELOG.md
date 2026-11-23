@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.2
+
+- **Faster async resolution**: `getAsync()` and `tryGetAsync()` no longer allocate an `async` state machine per call; they return the registration's future directly, and resolved singletons reuse a single completed future. Cached async lookups are ~2.5× faster (AOT). Failures are still delivered through the returned future, never thrown synchronously.
+- **Cheaper async cold init**: The cycle-detection `Zone` is only forked in debug builds, cutting async singleton initialization cost by ~30% in release/profile.
+- **Iterative hierarchy lookups**: `get()`, `tryGet()`, `getAsync()`, and `tryGetAsync()` compute the lookup id once and walk ancestors iteratively instead of recursing per level, and `root` is now cached (`O(1)`). Inherited, `parent`, and `ancestors` lookups are ~15–40% faster, `LookupScope.root` ~40–50% faster, and the local hot path up to ~10% faster (AOT).
+- **Lighter disposal**: The identity set used to deduplicate shared instances is only allocated when duplicates are possible, making single-registration scope disposal ~15% faster.
+- **vs `get_it 9.3.0`**: Geometric-mean speedup across the 27-workload comparison suite rises from 7.41× to 8.28× (AOT, isolated per-workload runs); asynchronous singleton resolution goes from 2.99× to 15.35×.
+- **Internal cleanup**: Removed the unused `onCreated` callback from internal registrations. No public API changes.
+- **Testing**: Added tests for async error delivery, not-found message boundaries, completed-future reuse, failed-init retry, keyed deep-hierarchy lookups, and owner-scoped lazy factories.
+
 ## 1.2.1
 
 - **Scope Hierarchy & Resolution Visuals**: Added detailed scope hierarchy and resolution boundaries diagram (`doc/scope_hierarchy.svg`) in `README.md`, visualizing upward resolution delegation, sibling scope isolation, and `LookupScope` boundaries.
