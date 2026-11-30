@@ -1,6 +1,6 @@
 name: caster
 description: A safe, zero-dependency Dart casting utility with built-in fallbacks, custom defaults, and map extraction extensions.
-version: 1.0.0
+version: 1.0.1
 repository: https://github.com/ahmedm-gh/dart-packages/tree/main/caster
 issue_tracker: https://github.com/ahmedm-gh/dart-packages/issues
 

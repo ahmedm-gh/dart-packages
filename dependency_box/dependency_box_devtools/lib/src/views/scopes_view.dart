@@ -1,5 +1,5 @@
 import 'package:dependency_box/devtools.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../controllers/extension_controller.dart';
 
@@ -119,7 +119,7 @@ class ScopesView extends StatelessWidget {
                       )
                     : ListView.separated(
                         itemCount: scopeRegistrations.length,
-                        separatorBuilder: (_, __) => const Divider(height: 1),
+                        separatorBuilder: (_, _) => const Divider(height: 1),
                         itemBuilder: (context, index) {
                           final reg = scopeRegistrations[index];
                           return ListTile(

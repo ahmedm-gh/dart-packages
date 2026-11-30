@@ -1,7 +1,6 @@
 import 'package:event_box_flutter/event_box_flutter.dart';
 import 'package:event_box_flutter_example/main.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('adding, viewing, and clearing the cart', (tester) async {
@@ -15,19 +14,29 @@ void main() {
       EventBoxProvider.value(value: box, child: const ShopApp()),
     );
     expect(find.text('Your cart is empty'), findsOneWidget);
+    expect(find.text('Cart (0)'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Add').first);
+    await tester.tap(find.text('Add').first);
     await tester.pump();
-    expect(find.text('Added Coffee'), findsOneWidget);
+    expect(find.text('Added Coffee'), findsOneWidget); // toast
     expect(find.text('In your cart: Coffee'), findsOneWidget);
-    expect(find.text('1'), findsOneWidget); // badge
+    expect(find.text('Cart (1)'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.shopping_cart));
+    await tester.tap(find.text('Cart (1)'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(ListTile, 'Coffee'), findsOneWidget);
+    expect(find.text('Coffee'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.delete_outline));
+    await tester.tap(find.text('Clear'));
     await tester.pump();
     expect(find.text('Nothing here yet'), findsOneWidget);
+
+    await tester.tap(find.text('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cart (0)'), findsOneWidget);
+    expect(find.text('Your cart is empty'), findsOneWidget);
+
+    // The toast hides itself after two seconds.
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('Added Coffee'), findsNothing);
   });
 }

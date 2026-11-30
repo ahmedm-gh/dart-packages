@@ -1,8 +1,24 @@
 import 'package:event_box/event_box.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'provider.dart';
 import 'safe_run.dart';
+
+/// Adds the diagnostics shared by every subscribing widget, shown in the
+/// DevTools widget inspector.
+void addSubscriberProperties<S extends Event>(
+  DiagnosticPropertiesBuilder properties, {
+  required bool sticky,
+  required Function? onError,
+  required EventBox? box,
+}) {
+  properties
+    ..add(DiagnosticsProperty<Type>('eventType', S))
+    ..add(FlagProperty('sticky', value: sticky, ifTrue: 'sticky'))
+    ..add(ObjectFlagProperty<Function>.has('onError', onError))
+    ..add(DiagnosticsProperty<EventBox>('box', box, defaultValue: null));
+}
 
 /// Shared base of the widgets that subscribe to one event type [S].
 ///

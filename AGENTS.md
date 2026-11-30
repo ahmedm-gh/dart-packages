@@ -82,16 +82,19 @@ Related packages (e.g., a core package and its Flutter, generator, DevTools, or 
 - **Moving a package changes its GitHub URL.** pub.dev keeps the `repository` and `documentation` URLs of the latest published version until a new version is published, and GitHub does not redirect `tree/main/...` paths. Pana verifies that the `repository` URL contains a matching `pubspec.yaml`. So after moving or renaming a published package's folder, publish a patch release (no code changes needed) with the updated URLs.
 
 For packages inside a group folder:
+
 - **`repository`**: Point directly to the package folder:
   `https://github.com/ahmedm-gh/dart-packages/tree/main/<group>/<package_name>`
 - **`documentation`**: Point directly to the package folder on GitHub:
   `https://github.com/ahmedm-gh/dart-packages/tree/main/<group>/<package_name>`
 - **`funding`**: Must include the maintainer's funding URLs:
+
   ```yaml
   funding:
     - https://github.com/sponsors/ahmedm-gh
     - https://buymeacoffee.com/ahmeds1
   ```
+
 - **`issue_tracker`**: Point to `https://github.com/ahmedm-gh/dart-packages/issues`.
 
 ---
@@ -181,6 +184,19 @@ For zero-dependency packages in this repository:
 - Keep implementations pure Dart so they automatically score **20/20 platform points** across all 6 targets: Android, iOS, Windows, macOS, Linux, and Web (including WebAssembly / WASM).
 - Never import `dart:io` unconditionally in libraries intended to support web/WASM environments. Use `dart:developer` or conditional exports when system features are needed.
 
+#### 2.3.1. Flutter Packages
+
+Flutter companion packages (e.g. `event_box_flutter`) must be as independent and widely compatible as possible:
+
+- **Either the widgets layer or `material_ui`, nothing else.** **Never import `package:flutter/material.dart`** (deprecated since Flutter 3.47).
+  - **Default: widgets layer only.** Import only `package:flutter/widgets.dart`, `foundation.dart`, `scheduler.dart`, and other non-design-system libraries, so the package works with any design system (e.g. `event_box_flutter`).
+  - **Only when Material UI is genuinely required** (e.g. a DevTools extension that must match the DevTools look, like `dependency_box_devtools`): use `package:material_ui/material_ui.dart` (the official Material library) and nothing from `package:flutter/material.dart`. This requires Dart `^3.13.0` and Flutter `>=3.47.0`.
+- **Example and tests follow the same choice.** For a widgets-only package, the `example/` app uses `WidgetsApp` and plain widgets (`GestureDetector`, `DecoratedBox`, `Overlay`, ...), and tests import only `widgets.dart`/`foundation.dart`. For a `material_ui` package, they use `material_ui` too.
+- **Lowest workable constraints** (widgets-only packages). Set `environment.sdk` and `environment.flutter` to the oldest versions the code really needs (for example `>=3.0.0` / `>=3.10.0` when the core package needs Dart 3). The analyzer then enforces that language version, so newer syntax (dot shorthands from Dart 3.10, `_` wildcard parameters from Dart 3.7, null-aware elements from Dart 3.8) is reported as an error and must not be used. Prefer long-established Flutter APIs (for example `getElementForInheritedWidgetOfExactType` over the newer `getInheritedWidgetOfExactType`).
+- **Lints:** `include: package:flutter_lints/flutter.yaml` with `flutter_lints` as a dev dependency.
+- **DevTools friendly:** public widgets (and states holding meaningful values) override `debugFillProperties`, so the Widget Inspector shows their configuration.
+- **Formatting** still uses `dart format --language-version=latest` (pana checks the latest style; packages with a `>=3.0.0` floor formatted this way score 160/160).
+
 ---
 
 ### 2.4. Code Quality & Verification Gates
@@ -247,6 +263,7 @@ Every package's `README.md` must adhere to the following visual hierarchy and st
 
 > [!TIP]
 > **GitHub Stars Badge**: Each package's `README.md` must include a GitHub star badge referencing the monorepo `https://github.com/ahmedm-gh/dart-packages`:
+>
 > - **Markdown format**:
 >   `[![Star on GitHub](https://img.shields.io/badge/Star_on_GitHub-★-deeppink?style=flat&logo=github)](https://github.com/ahmedm-gh/dart-packages)`
 > - **HTML format**:
@@ -359,6 +376,7 @@ Before completing a task or submitting changes for a package:
 - [ ] `pubspec.yaml` has `name`, `description`, `version`, `repository`, `issue_tracker`, `documentation`, `funding`, and `topics`.
 - [ ] Packages inside a group folder (`<group>/<package_name>`) have `repository` and `documentation` pointing to that folder, and the group folder itself contains no `pubspec.yaml` or package files.
 - [ ] No package is nested inside another package; cross-package dependencies use version constraints in `pubspec.yaml`, with local `path:` overrides only in `pubspec_overrides.yaml`.
+- [ ] Flutter packages import either only the widgets layer or `package:material_ui`, and never `package:flutter/material.dart` (Section 2.3.1).
 - [ ] `.pubignore` follows the standard template (Section 2.2.1), and the `--dry-run` file tree contains only what users need.
 - [ ] If the package folder was moved or renamed, a patch release is planned so the `repository`/`documentation` URLs on pub.dev point to the new path.
 - [ ] Documentation directory is named `doc/` (never `docs/`).

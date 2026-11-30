@@ -1,4 +1,5 @@
 import 'package:event_box/event_box.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 /// Provides an [EventBox] to its descendants.
@@ -62,14 +63,32 @@ class EventBoxProvider extends StatefulWidget {
 
   /// Like [of], but returns `null` when there is no provider above [context].
   static EventBox? maybeOf(BuildContext context, {bool listen = true}) {
+    // getElementForInheritedWidgetOfExactType (rather than the newer
+    // getInheritedWidgetOfExactType) keeps every supported Flutter version.
     final scope = listen
         ? context.dependOnInheritedWidgetOfExactType<_EventBoxScope>()
-        : context.getInheritedWidgetOfExactType<_EventBoxScope>();
+        : context
+                  .getElementForInheritedWidgetOfExactType<_EventBoxScope>()
+                  ?.widget
+              as _EventBoxScope?;
     return scope?.box;
   }
 
   @override
   State<EventBoxProvider> createState() => _EventBoxProviderState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      FlagProperty(
+        'ownership',
+        value: _create != null,
+        ifTrue: 'owns its box',
+        ifFalse: 'external box',
+      ),
+    );
+  }
 }
 
 class _EventBoxProviderState extends State<EventBoxProvider> {
@@ -106,4 +125,10 @@ class _EventBoxScope extends InheritedWidget {
   @override
   bool updateShouldNotify(_EventBoxScope oldWidget) =>
       !identical(box, oldWidget.box);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DiagnosticsProperty<EventBox>('box', box));
+  }
 }

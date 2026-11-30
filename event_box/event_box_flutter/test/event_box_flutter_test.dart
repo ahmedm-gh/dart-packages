@@ -1,4 +1,5 @@
 import 'package:event_box_flutter/event_box_flutter.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -587,6 +588,86 @@ void main() {
 
       expect(lines, hasLength(3));
       expect(lines.first, '[EventBox] ERROR: boom');
+    });
+  });
+
+  group('diagnostics', () {
+    /// The properties the DevTools inspector shows for [target].
+    List<String> describe(Diagnosticable target) => [
+      for (final property in target.toDiagnosticsNode().getProperties())
+        if (!property.isFiltered(DiagnosticLevel.info)) property.toString(),
+    ];
+
+    test('listener and multi-listener describe their settings', () {
+      final listener = EventBoxListener<CartUpdated>(
+        sticky: true,
+        listenWhen: (_) => true,
+        onEvent: (_, __) {},
+      );
+      expect(
+        describe(listener),
+        containsAll(['eventType: CartUpdated', 'sticky', 'has listenWhen']),
+      );
+      expect(
+        describe(
+          EventBoxMultiListener(
+            listeners: [listener, listener],
+            child: const SizedBox.shrink(),
+          ),
+        ),
+        contains('listeners: 2'),
+      );
+    });
+
+    testWidgets('builder and selector states expose the current value', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        app(
+          box,
+          Column(
+            children: [
+              EventBoxBuilder<CartUpdated>(
+                builder: (_, e, __) => Text('${e?.items}'),
+              ),
+              EventBoxSelector<CartUpdated, int>(
+                selector: (e) => e.items * 10,
+                initialValue: 0,
+                builder: (_, value, __) => Text('$value'),
+              ),
+            ],
+          ),
+        ),
+      );
+      box.emit(const CartUpdated(3));
+      await tester.pump();
+
+      final builderState = tester.state(
+        find.byType(EventBoxBuilder<CartUpdated>),
+      );
+      final selectorState = tester.state(
+        find.byType(EventBoxSelector<CartUpdated, int>),
+      );
+      expect(describe(builderState), contains(startsWith('event: ')));
+      expect(describe(selectorState), contains('value: 30'));
+    });
+
+    test('provider describes whether it owns its box', () {
+      expect(
+        describe(
+          EventBoxProvider(
+            create: EventBox.new,
+            child: const SizedBox.shrink(),
+          ),
+        ),
+        contains('owns its box'),
+      );
+      expect(
+        describe(
+          EventBoxProvider.value(value: box, child: const SizedBox.shrink()),
+        ),
+        contains('external box'),
+      );
     });
   });
 }

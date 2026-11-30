@@ -1,5 +1,5 @@
 import 'package:dependency_box/devtools.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../controllers/extension_controller.dart';
 
@@ -238,7 +238,7 @@ class RegistrationsView extends StatelessWidget {
   ) {
     return ListView.separated(
       itemCount: registrations.length,
-      separatorBuilder: (_, __) => const Divider(height: 1),
+      separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (context, index) {
         final reg = registrations[index];
         final isSelected = controller.selectedRegistration?.id == reg.id;

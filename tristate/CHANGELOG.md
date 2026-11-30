@@ -1,3 +1,8 @@
+## 1.0.5
+
+- Slimmer package archive: tests, documentation sources, and local tooling are no longer published (new `.pubignore`).
+- No code changes.
+
 ## 1.0.4
 
 - Aligned `README.md` documentation, section dividers, and usage examples with standard repository guidelines.

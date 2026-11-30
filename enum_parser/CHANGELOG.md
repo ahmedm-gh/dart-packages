@@ -1,3 +1,8 @@
+## 1.0.2
+
+- Slimmer package archive: tests, documentation sources, and local tooling are no longer published (new `.pubignore`).
+- No code changes.
+
 ## 1.0.1
 
 - Major performance optimizations across scalar and list parsing routines (up to 8.47x faster).

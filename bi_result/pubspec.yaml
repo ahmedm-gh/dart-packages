@@ -1,6 +1,6 @@
 name: bi_result
 description: A zero-dependency sealed Result type for Dart with exhaustive pattern matching, fold, map, flatMap, and safe exception capture.
-version: 1.0.0
+version: 1.0.1
 repository: https://github.com/ahmedm-gh/dart-packages/tree/main/bi_result
 issue_tracker: https://github.com/ahmedm-gh/dart-packages/issues
 documentation: https://github.com/ahmedm-gh/dart-packages/tree/main/bi_result

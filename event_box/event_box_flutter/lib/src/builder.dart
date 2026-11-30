@@ -1,4 +1,5 @@
 import 'package:event_box/event_box.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'subscriber.dart';
@@ -49,6 +50,26 @@ class EventBoxBuilder<S extends Event> extends StatefulWidget {
 
   @override
   State<EventBoxBuilder<S>> createState() => _EventBoxBuilderState<S>();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    addSubscriberProperties<S>(
+      properties,
+      sticky: sticky,
+      onError: onError,
+      box: box,
+    );
+    properties
+      ..add(
+        DiagnosticsProperty<S>(
+          'initialEvent',
+          initialEvent,
+          defaultValue: null,
+        ),
+      )
+      ..add(ObjectFlagProperty<Function>.has('buildWhen', buildWhen));
+  }
 }
 
 class _EventBoxBuilderState<S extends Event>
@@ -80,6 +101,12 @@ class _EventBoxBuilderState<S extends Event>
   @override
   Widget build(BuildContext context) =>
       widget.builder(context, _event, widget.child);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DiagnosticsProperty<S>('event', _event, defaultValue: null));
+  }
 }
 
 /// Rebuilds only when the value selected from the latest event of type [S]
@@ -129,6 +156,18 @@ class EventBoxSelector<S extends Event, T> extends StatefulWidget {
 
   @override
   State<EventBoxSelector<S, T>> createState() => _EventBoxSelectorState<S, T>();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    addSubscriberProperties<S>(
+      properties,
+      sticky: sticky,
+      onError: onError,
+      box: box,
+    );
+    properties.add(DiagnosticsProperty<T>('initialValue', initialValue));
+  }
 }
 
 class _EventBoxSelectorState<S extends Event, T>
@@ -161,4 +200,10 @@ class _EventBoxSelectorState<S extends Event, T>
   @override
   Widget build(BuildContext context) =>
       widget.builder(context, _value, widget.child);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DiagnosticsProperty<T>('value', _value));
+  }
 }

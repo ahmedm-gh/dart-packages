@@ -22,10 +22,16 @@ Flutter widgets for [`event_box`](https://pub.dev/packages/event_box). Provide a
 - **Frame-Safe Delivery**: `event_box` delivers events synchronously. When an event arrives while a frame is being built, these widgets deliver it right after the frame, so `setState` and showing UI always work.
 - **Polymorphic**: Listening to a supertype receives all of its subtypes, which pairs well with `sealed` event classes and `switch`.
 - **Provider Optional**: Every widget accepts an explicit `box`, so you can use a box from `dependency_box` or anywhere else.
+- **DevTools Friendly**: Every widget shows its event type and settings in the Widget Inspector, and builders and selectors also show their current event or value.
+- **Widgets Layer Only**: Built on `package:flutter/widgets.dart`, with no Material or Cupertino dependency, so it works with any design system. The example app is built with plain widgets too.
 
 ---
 
 ## Getting Started
+
+### Requirements
+
+Dart 3.0+ and Flutter 3.10+. The package only depends on `event_box` and Flutter's widgets layer.
 
 ### Installation
 

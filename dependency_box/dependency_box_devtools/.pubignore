@@ -7,8 +7,9 @@ web/
 # Flutter build outputs and workspace overrides
 /build/
 !extension/devtools/build/**
-# Debug symbols of the web renderer: never loaded at runtime (~5 MB)
+# Debug symbols and source maps of the web build: never loaded at runtime
 extension/devtools/build/**/*.js.symbols
+extension/devtools/build/**/*.js.map
 coverage/
 .dart_tool/
 pubspec.lock

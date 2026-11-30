@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:event_box/event_box.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'subscriber.dart';
@@ -58,6 +59,18 @@ class EventBoxListener<S extends Event> extends StatefulWidget {
 
   @override
   State<EventBoxListener<S>> createState() => _EventBoxListenerState<S>();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    addSubscriberProperties<S>(
+      properties,
+      sticky: sticky,
+      onError: onError,
+      box: box,
+    );
+    properties.add(ObjectFlagProperty<Function>.has('listenWhen', listenWhen));
+  }
 }
 
 class _EventBoxListenerState<S extends Event>
@@ -123,5 +136,11 @@ class EventBoxMultiListener extends StatelessWidget {
       result = listeners[i]._withChild(result);
     }
     return result;
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(IntProperty('listeners', listeners.length));
   }
 }

@@ -1,3 +1,8 @@
+## 1.0.1
+
+- Slimmer package archive: tests, documentation sources, and local tooling are no longer published (new `.pubignore`).
+- No code changes.
+
 ## 1.0.0
 
 - Initial release, extracted from an internal `core` utilities package.

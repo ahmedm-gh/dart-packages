@@ -11,4 +11,6 @@
 - `EventBoxFlutterLoggers.debugPrint` logger for the `flutter run` console.
 - Events emitted while a frame is being built are delivered right after that frame, so listeners can always call `setState` or show UI.
 - Every widget accepts an explicit `box`, so a provider is optional.
+- Every widget reports its settings (and builders/selectors their current event or value) to the DevTools widget inspector through `debugFillProperties`.
+- Built on `package:flutter/widgets.dart` only, with no Material or Cupertino dependency; supports Dart 3.0+ and Flutter 3.10+.
 - Re-exports `package:event_box/event_box.dart`.
