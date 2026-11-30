@@ -1,0 +1,31 @@
+# Excluded from the pub.dev package archive. Users only need lib/, example/,
+# README.md, CHANGELOG.md, LICENSE, and pubspec.yaml (plus any executables or
+# builder config the package declares).
+#
+# A .pubignore replaces .gitignore for this directory, so the .gitignore
+# patterns are repeated below.
+
+# Development-only content
+test/
+benchmark/
+tool/
+doc/
+
+# Local development overrides
+pubspec_overrides.yaml
+
+# Build and tool artifacts
+.dart_tool/
+build/
+coverage/
+pubspec.lock
+.flutter-plugins-dependencies
+*.exe
+*.log
+
+# IDE and OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

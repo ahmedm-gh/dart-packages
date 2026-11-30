@@ -1,0 +1,24 @@
+name: event_box
+description: A zero-dependency, type-safe event bus for Dart with polymorphic routing, cached synchronous dispatch, and automatic subscription cleanup.
+version: 1.0.0
+repository: https://github.com/ahmedm-gh/dart-packages/tree/main/event_box/event_box
+issue_tracker: https://github.com/ahmedm-gh/dart-packages/issues
+documentation: https://github.com/ahmedm-gh/dart-packages/tree/main/event_box/event_box
+
+funding:
+  - https://github.com/sponsors/ahmedm-gh
+  - https://buymeacoffee.com/ahmeds1
+
+topics:
+  - event-bus
+  - events
+  - pub-sub
+  - streams
+  - utilities
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

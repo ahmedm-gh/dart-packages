@@ -1,0 +1,31 @@
+name: event_box_flutter
+description: Flutter widgets for event_box. Provide an EventBox to the widget tree, and react to typed events with listeners, builders, selectors, and a State mixin.
+version: 1.0.0
+repository: https://github.com/ahmedm-gh/dart-packages/tree/main/event_box/event_box_flutter
+issue_tracker: https://github.com/ahmedm-gh/dart-packages/issues
+documentation: https://github.com/ahmedm-gh/dart-packages/tree/main/event_box/event_box_flutter
+
+funding:
+  - https://github.com/sponsors/ahmedm-gh
+  - https://buymeacoffee.com/ahmeds1
+
+topics:
+  - event-bus
+  - events
+  - flutter
+  - widget
+  - state-management
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+  flutter: '>=3.10.0'
+
+dependencies:
+  event_box: ^1.0.0
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  lints: ^6.0.0
