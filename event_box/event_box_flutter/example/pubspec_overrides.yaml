@@ -1,3 +1,0 @@
-dependency_overrides:
-  event_box:
-    path: ../../event_box
