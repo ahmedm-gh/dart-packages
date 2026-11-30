@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.3
+
+- Updated the `repository` and `documentation` links to the package's new location in the monorepo (`dependency_box/dependency_box`).
+- Slimmer package archive: tests, internal tooling, and documentation sources are no longer published.
+- No code changes.
+
 ## 1.2.2
 
 - **Faster async resolution**: `getAsync()` and `tryGetAsync()` no longer allocate an `async` state machine per call; they return the registration's future directly, and resolved singletons reuse a single completed future. Cached async lookups are ~2.5× faster (AOT). Failures are still delivered through the returned future, never thrown synchronously.

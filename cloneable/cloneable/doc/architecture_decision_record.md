@@ -142,9 +142,9 @@ mixin _$UserCloneable implements $UserCopyWith<User> {
 ## 4. Multi-Package Structure
 
 To adhere to Dart publishing best practices:
-- **`packages/cloneable`**: The runtime library. Contains annotations (`@Cloneable`, `@CloneableField`), runtime sentinel constant `cloneableUndefined`. It has **0 dependencies** and an ultra-lightweight footprint.
-- **`packages/cloneable_generator`**: The code generator. Contains the `GeneratorForAnnotation<Cloneable>`, the `SharedPartBuilder`, and AST visitors using `analyzer` and `source_gen`.
-- **`packages/cloneable_example`**: Full integration and demonstration package with tests and benchmarks.
+- **`cloneable/cloneable`**: The runtime library. Contains annotations (`@Cloneable`, `@CloneableField`), runtime sentinel constant `cloneableUndefined`. It has **0 dependencies** and an ultra-lightweight footprint.
+- **`cloneable/cloneable_generator`**: The code generator. Contains the `GeneratorForAnnotation<Cloneable>`, the `SharedPartBuilder`, and AST visitors using `analyzer` and `source_gen`.
+- **`cloneable/cloneable_example`**: Full integration and demonstration package with tests and benchmarks.
 
 ---
 

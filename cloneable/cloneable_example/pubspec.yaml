@@ -6,14 +6,13 @@ publish_to: none
 environment:
   sdk: '>=3.5.0 <4.0.0'
 
-resolution: workspace
 
 dependencies:
-  cloneable:
+  cloneable: ^1.1.0
 
 dev_dependencies:
   build_runner: ^2.4.8
-  cloneable_generator:
+  cloneable_generator: ^1.1.0
   lints: ^6.0.0
   path: ^1.9.0
   test: ^1.25.6

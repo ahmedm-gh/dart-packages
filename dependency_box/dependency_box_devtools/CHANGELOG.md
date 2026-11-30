@@ -1,3 +1,9 @@
+## 1.0.1
+
+- Updated the `repository` and `documentation` links to the package's new location in the monorepo (`dependency_box/dependency_box_devtools`).
+- Smaller package archive: the web renderer's debug symbol files (`*.js.symbols`) are no longer published.
+- No code changes.
+
 ## 1.0.0
 
 - Initial release of the official Flutter DevTools extension for `dependency_box`.

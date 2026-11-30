@@ -60,17 +60,32 @@ dev_dependencies:
 - **`repository`**: Point directly to the package's subdirectory within the monorepo (`https://github.com/ahmedm-gh/dart-packages/tree/main/<package_name>`).
 - **`issue_tracker`**: Point to `https://github.com/ahmedm-gh/dart-packages/issues`.
 - **`documentation`**: Point directly to the package's GitHub repository or subdirectory within the monorepo (`https://github.com/ahmedm-gh/dart-packages/tree/main/<package_name>`).
-- **`funding`**: Must be a list containing the maintainer's funding URLs (`https://github.com/sponsors/ahmedm-gh` and `https://buymeacoffee.com/ahmeds1`) for all packages and subpackages.
+- **`funding`**: Must be a list containing the maintainer's funding URLs (`https://github.com/sponsors/ahmedm-gh` and `https://buymeacoffee.com/ahmeds1`) for all packages, including those inside group folders.
 - **`topics`**: Provide 1 to 5 relevant topics (lowercase alphanumeric with hyphens) for search discovery on pub.dev.
 - **`environment.sdk`**: Explicitly specify the supported Dart SDK range.
 
-#### Subpackages & Workspace Packages Specification
+#### Package Groups (Related Packages)
 
-For subpackages located in nested directories or workspaces (e.g., `<parent_dir>/packages/<subpackage_name>`):
-- **`repository`**: Point directly to the specific subpackage folder:
-  `https://github.com/ahmedm-gh/dart-packages/tree/main/<parent_dir>/packages/<subpackage_name>`
-- **`documentation`**: Point directly to the specific subpackage folder on GitHub:
-  `https://github.com/ahmedm-gh/dart-packages/tree/main/<parent_dir>/packages/<subpackage_name>`
+Related packages (e.g., a core package and its Flutter, generator, DevTools, or example companions) live side by side in a **group folder** named after the core package:
+
+```
+<group>/                      # Plain folder: NO pubspec.yaml, README, LICENSE, or config files
+├── <group>/                  # The core package (e.g. event_box/event_box)
+└── <group>_<companion>/      # Companion packages (e.g. event_box/event_box_flutter)
+```
+
+- **Never nest a package inside another package** (no `<package>/packages/...`). Pub applies a parent package's `.pubignore`/`.gitignore` to everything below it, and the parent's analyzer and archive pick up the nested package.
+- **Never add a `pubspec.yaml` to a group folder** (no pub workspace roots). Each package is fully self-contained, with its own `analysis_options.yaml`, `.gitignore`, `LICENSE`, `README.md`, and `CHANGELOG.md`.
+- **Dependencies between packages are declared in `pubspec.yaml` with real version constraints** (e.g. `event_box: ^1.0.0`), exactly as users will consume them.
+- **Local development** against an unpublished or unreleased sibling uses a committed `pubspec_overrides.yaml` with a `path:` override (e.g. `path: ../event_box`). Exclude it from the archive via `.pubignore`, and delete the override once the sibling version is published.
+- Standalone packages with no companions stay at the repository root (e.g. `caster/`, `tristate/`).
+- **Moving a package changes its GitHub URL.** pub.dev keeps the `repository` and `documentation` URLs of the latest published version until a new version is published, and GitHub does not redirect `tree/main/...` paths. Pana verifies that the `repository` URL contains a matching `pubspec.yaml`. So after moving or renaming a published package's folder, publish a patch release (no code changes needed) with the updated URLs.
+
+For packages inside a group folder:
+- **`repository`**: Point directly to the package folder:
+  `https://github.com/ahmedm-gh/dart-packages/tree/main/<group>/<package_name>`
+- **`documentation`**: Point directly to the package folder on GitHub:
+  `https://github.com/ahmedm-gh/dart-packages/tree/main/<group>/<package_name>`
 - **`funding`**: Must include the maintainer's funding URLs:
   ```yaml
   funding:
@@ -88,6 +103,7 @@ Pub enforces strict layout conventions. Deviations produce warnings that prevent
 ```
 <package_name>/
 ├── .gitignore              # Ignores .dart_tool/, pubspec.lock, *.exe, etc.
+├── .pubignore              # Keeps tests, docs, benchmarks, tooling out of the pub.dev archive (see 2.2.1)
 ├── analysis_options.yaml   # Includes package:lints/recommended.yaml
 ├── CHANGELOG.md            # Detailed release notes matching pubspec.yaml version
 ├── LICENSE                 # OSI-approved MIT License
@@ -107,6 +123,54 @@ Pub enforces strict layout conventions. Deviations produce warnings that prevent
 
 > [!IMPORTANT]
 > **Never use `docs/` (plural)**. The official Dart Pub layout requires the documentation directory to be named **`doc/` (singular)**. Plural directory names trigger an immediate publication warning during `dart pub publish --dry-run`.
+
+#### 2.2.1. `.pubignore`: Publish Only What Users Need
+
+Every publishable package must have a `.pubignore` so the archive contains only `lib/`, `example/`, `README.md`, `CHANGELOG.md`, `LICENSE`, `pubspec.yaml`, and `analysis_options.yaml`, plus anything the package declares and needs at use time (for example `bin/` for `executables`, `build.yaml` for builders, or `extension/devtools/build/` for DevTools extensions).
+
+> [!IMPORTANT]
+> **A `.pubignore` replaces `.gitignore` for its directory.** Pub then ignores the `.gitignore`, so the `.gitignore` patterns (`.dart_tool/`, `pubspec.lock`, `build/`, and so on) must be repeated in the `.pubignore`.
+
+Standard template (pure Dart packages):
+
+```gitignore
+# Excluded from the pub.dev package archive. Users only need lib/, example/,
+# README.md, CHANGELOG.md, LICENSE, and pubspec.yaml (plus any executables or
+# builder config the package declares).
+#
+# A .pubignore replaces .gitignore for this directory, so the .gitignore
+# patterns are repeated below.
+
+# Development-only content
+test/
+benchmark/
+tool/
+doc/
+
+# Local development overrides
+pubspec_overrides.yaml
+
+# Build and tool artifacts
+.dart_tool/
+build/
+coverage/
+pubspec.lock
+*.exe
+*.log
+
+# IDE and OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+```
+
+- **Flutter packages**: also add `.flutter-plugins-dependencies`. The `test/` and `pubspec_overrides.yaml` patterns match at any depth, so they also cover an example app's `example/test/` and `example/pubspec_overrides.yaml`.
+- **Never exclude `example/`.** It powers the pub.dev Example tab and is worth 10 pana points.
+- **Excluding `doc/` is safe for README images and links.** pub.dev resolves relative links in `README.md` (for example `doc/diagram.svg`) against the `repository` URL on GitHub. Absolute GitHub links must point to the package's real path (`<group>/<package_name>/...` for grouped packages).
+- **DevTools extensions**: keep `extension/devtools/build/` (use `/build/` plus `!extension/devtools/build/**`), but exclude its `*.js.symbols` debug files, which are never loaded at runtime.
+- **Verify** with `dart pub publish --dry-run` (or `flutter pub publish --dry-run`). Read the file tree it prints and confirm that nothing from the list above is missing and nothing development-only is included.
 
 ---
 
@@ -293,7 +357,10 @@ This package is licensed under the [MIT License](./LICENSE).
 Before completing a task or submitting changes for a package:
 
 - [ ] `pubspec.yaml` has `name`, `description`, `version`, `repository`, `issue_tracker`, `documentation`, `funding`, and `topics`.
-- [ ] Subpackages / nested workspace packages have `repository`, `documentation`, and `funding` properly configured to point to their relative folder and sponsor/funding URLs.
+- [ ] Packages inside a group folder (`<group>/<package_name>`) have `repository` and `documentation` pointing to that folder, and the group folder itself contains no `pubspec.yaml` or package files.
+- [ ] No package is nested inside another package; cross-package dependencies use version constraints in `pubspec.yaml`, with local `path:` overrides only in `pubspec_overrides.yaml`.
+- [ ] `.pubignore` follows the standard template (Section 2.2.1), and the `--dry-run` file tree contains only what users need.
+- [ ] If the package folder was moved or renamed, a patch release is planned so the `repository`/`documentation` URLs on pub.dev point to the new path.
 - [ ] Documentation directory is named `doc/` (never `docs/`).
 - [ ] `example/<package_name>_example.dart` exists, compiles, and runs cleanly.
 - [ ] `README.md` includes the 5 standard badges (pub package, Star on GitHub, GitHub profile, Sponsor, License), installation, usage, supporting & contributing, author & maintainer, and license sections.

@@ -1,9 +1,9 @@
 name: dependency_box_devtools
 description: Official Flutter DevTools extension for dependency_box to inspect registrations, scopes, and dependency graphs
-version: 1.0.0
-repository: https://github.com/ahmedm-gh/dart-packages/tree/main/dependency_box/packages/dependency_box_devtools
+version: 1.0.1
+repository: https://github.com/ahmedm-gh/dart-packages/tree/main/dependency_box/dependency_box_devtools
 issue_tracker: https://github.com/ahmedm-gh/dart-packages/issues
-documentation: https://github.com/ahmedm-gh/dart-packages/tree/main/dependency_box/packages/dependency_box_devtools
+documentation: https://github.com/ahmedm-gh/dart-packages/tree/main/dependency_box/dependency_box_devtools
 
 funding:
   - https://github.com/sponsors/ahmedm-gh

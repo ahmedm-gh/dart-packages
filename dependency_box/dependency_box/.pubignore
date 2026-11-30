@@ -1,8 +1,5 @@
 # Excluded from pub.dev package archive
 
-# Subpackages (published independently)
-packages/
-
 # Internal benchmarks, test suites, and tooling
 
 tool/

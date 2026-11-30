@@ -388,11 +388,11 @@ dbox.allowMultiAll({
 >
 > To keep the published pub package download minimal and lightweight for production builds, the comprehensive benchmark audit report (`doc/benchmarks.md`), internal benchmarking harnesses (`tool/`), and automated test suite (`test/`) are excluded from the pub.dev distribution.
 >
-> If you would like to inspect the complete statistical breakdown, reproduction instructions, or test suite, please visit the [GitHub repository](https://github.com/ahmedm-gh/dart-packages/tree/main/dependency_box):
+> If you would like to inspect the complete statistical breakdown, reproduction instructions, or test suite, please visit the [GitHub repository](https://github.com/ahmedm-gh/dart-packages/tree/main/dependency_box/dependency_box):
 >
-> - 📊 **Detailed Benchmark Audit & Statistical Tables**: [doc/benchmarks.md](https://github.com/ahmedm-gh/dart-packages/blob/main/dependency_box/doc/benchmarks.md)
-> - 🧪 **Comprehensive Automated Test Suite**: [test/](https://github.com/ahmedm-gh/dart-packages/tree/main/dependency_box/test)
-> - 🔬 **Reproducible Benchmark Suites & Tooling**: [tool/](https://github.com/ahmedm-gh/dart-packages/tree/main/dependency_box/tool)
+> - 📊 **Detailed Benchmark Audit & Statistical Tables**: [doc/benchmarks.md](https://github.com/ahmedm-gh/dart-packages/blob/main/dependency_box/dependency_box/doc/benchmarks.md)
+> - 🧪 **Comprehensive Automated Test Suite**: [test/](https://github.com/ahmedm-gh/dart-packages/tree/main/dependency_box/dependency_box/test)
+> - 🔬 **Reproducible Benchmark Suites & Tooling**: [tool/](https://github.com/ahmedm-gh/dart-packages/tree/main/dependency_box/dependency_box/tool)
 
 ---
 

@@ -1,0 +1,4 @@
+# Local development: use the dependency_box package next to this one.
+dependency_overrides:
+  dependency_box:
+    path: ../dependency_box

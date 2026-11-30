@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.1] - 2026-11-30
+
+### Changed
+
+- Updated the `repository` and `documentation` links to the package's new location in the monorepo (`cloneable/cloneable`).
+- Slimmer package archive: tests and documentation sources are no longer published.
+- No code changes.
+
 ## [1.1.0] - 2026-10-20
 
 ### Changed

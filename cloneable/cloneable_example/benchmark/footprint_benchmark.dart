@@ -28,7 +28,7 @@ void main() async {
       totalLines += lines;
       fileCount++;
       print(
-        'Generated: ${entity.path.split('packages/cloneable_example/').last.padRight(35)} | $lines lines | $bytes bytes',
+        'Generated: ${entity.path.split('cloneable/cloneable_example/').last.padRight(35)} | $lines lines | $bytes bytes',
       );
     }
   }

@@ -1,0 +1,4 @@
+# Local development: use the cloneable package next to this one.
+dependency_overrides:
+  cloneable:
+    path: ../cloneable
