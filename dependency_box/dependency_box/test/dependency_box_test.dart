@@ -22,7 +22,9 @@ void main() {
       expect(box.get<String>(), equals('hello'));
     });
 
-    test('registering the same type twice throws AssertionError in debug mode when not multi-registered', () {
+    test(
+        'registering the same type twice throws AssertionError in debug mode when not multi-registered',
+        () {
       box.addSingleton<String>('first');
       expect(() {
         box.addSingleton<String>('second');
@@ -45,7 +47,9 @@ void main() {
       expect(box.get<String>(key: 'alt'), equals('named'));
     });
 
-    test('same type with same key throws AssertionError in debug mode when not multi-registered', () {
+    test(
+        'same type with same key throws AssertionError in debug mode when not multi-registered',
+        () {
       box.addSingleton<String>('first', key: 'tag');
       expect(() {
         box.addSingleton<String>('second', key: 'tag');
@@ -395,7 +399,9 @@ void main() {
       );
     });
 
-    test('singletonAll throws AssertionError in debug mode when type is not in allowMultiAll', () {
+    test(
+        'singletonAll throws AssertionError in debug mode when type is not in allowMultiAll',
+        () {
       expect(() {
         box.addSingletons<String>(['a', 'b', 'c']);
       }, throwsA(isA<AssertionError>()));
@@ -428,7 +434,9 @@ void main() {
       expect(box.getAll<String>(), equals(['first', 'second']));
     });
 
-    test('allowMulti enables multi-registration for single type with default last resolution', () {
+    test(
+        'allowMulti enables multi-registration for single type with default last resolution',
+        () {
       box.allowMulti<String>();
       box.addSingleton<String>('one');
       box.addSingleton<String>('two');
@@ -477,7 +485,9 @@ void main() {
       },
     );
 
-    test('invokes dispose on initialized lazySingletons implementing DependencyDisposable', () async {
+    test(
+        'invokes dispose on initialized lazySingletons implementing DependencyDisposable',
+        () async {
       final disposable = _TestDisposable();
       box.addLazySingleton<_TestDisposable>((_) {
         return disposable;
@@ -744,7 +754,9 @@ void main() {
       },
     );
 
-    test('getAsync propagates synchronous failure from lazy factory as rejected Future', () async {
+    test(
+        'getAsync propagates synchronous failure from lazy factory as rejected Future',
+        () async {
       box.addLazySingleton<String>((_) {
         throw const FormatException('bad format');
       });
@@ -756,7 +768,9 @@ void main() {
   });
 
   group('async concurrency & failure retry', () {
-    test('concurrent resolutions execute factory exactly once and return identical instance', () async {
+    test(
+        'concurrent resolutions execute factory exactly once and return identical instance',
+        () async {
       final completer = Completer<String>();
       var callCount = 0;
 
@@ -897,7 +911,9 @@ void main() {
       },
     );
 
-    test('detects mutual circular async dependency (A -> B -> A) and throws StateError without hanging', () async {
+    test(
+        'detects mutual circular async dependency (A -> B -> A) and throws StateError without hanging',
+        () async {
       box.addAsyncSingleton<String>((container) async {
         final b = await container.getAsync<int>();
         return 'A:$b';
@@ -1027,7 +1043,9 @@ void main() {
       },
     );
 
-    test('disposal racing with in-flight initialization disposes the instance and rejects waiting caller', () async {
+    test(
+        'disposal racing with in-flight initialization disposes the instance and rejects waiting caller',
+        () async {
       final completer = Completer<_CustomDisposable>();
       var instanceDisposed = false;
 
@@ -1065,7 +1083,9 @@ void main() {
       expect(instanceDisposed, isTrue);
     });
 
-    test('cleanup failure in one disposable does not prevent remaining disposables from disposing', () async {
+    test(
+        'cleanup failure in one disposable does not prevent remaining disposables from disposing',
+        () async {
       var secondDisposed = false;
 
       box.addSingleton<_CustomDisposable>(
@@ -1237,7 +1257,9 @@ void main() {
       expect(disposed, isTrue);
     });
 
-    test('both onDispose callback and DependencyDisposable.dispose run on disposal', () async {
+    test(
+        'both onDispose callback and DependencyDisposable.dispose run on disposal',
+        () async {
       var callbackRan = false;
       final disposable = _TestDisposable();
       box.addSingleton<_TestDisposable>(
@@ -1476,7 +1498,9 @@ void main() {
       );
     });
 
-    test('direct DependencyBox.throwError throws mapped exceptions based on DependencyBoxError', () {
+    test(
+        'direct DependencyBox.throwError throws mapped exceptions based on DependencyBoxError',
+        () {
       expect(
         () => DependencyBox.throwError(
           'duplicate',
@@ -1677,7 +1701,9 @@ void main() {
       },
     );
 
-    test('deduplicates disposal for identical instance registered under multiple keys', () async {
+    test(
+        'deduplicates disposal for identical instance registered under multiple keys',
+        () async {
       var disposeCount = 0;
       final obj = _CustomDisposable(() {
         disposeCount++;
@@ -1738,7 +1764,9 @@ void main() {
   });
 
   group('BoxDependencyRef diagnostics and symmetry', () {
-    test('BoxDependencyRef with different types and same key are not equal in both directions', () {
+    test(
+        'BoxDependencyRef with different types and same key are not equal in both directions',
+        () {
       const baseDep = BoxDependencyRef(Object, key: 'test');
       const derivedDep = BoxDependencyRef(String, key: 'test');
 
@@ -1758,7 +1786,9 @@ void main() {
   });
 
   group('targeted removal & replacement edge cases', () {
-    test('replaceSingleton with disposeOld: true disposes all instances in multiContainer', () async {
+    test(
+        'replaceSingleton with disposeOld: true disposes all instances in multiContainer',
+        () async {
       final d1 = _TestDisposable();
       final d2 = _TestDisposable();
 
@@ -2013,7 +2043,8 @@ void main() {
       expect(output, contains('[2] Singleton (instance: "third") [active]'));
     });
 
-    test('prints child scope hierarchy, inherited entries, and shadowed status', () {
+    test('prints child scope hierarchy, inherited entries, and shadowed status',
+        () {
       final parent = DependencyBox.main(name: 'Root');
       parent.addSingleton<String>('parent_env', key: 'env');
       parent.addSingleton<int>(100);
@@ -2276,7 +2307,9 @@ void main() {
       },
     );
 
-    test('addSharedCachedFactory is cached across scopes and survives child disposal', () async {
+    test(
+        'addSharedCachedFactory is cached across scopes and survives child disposal',
+        () async {
       final root = DependencyBox.main(name: 'Root');
       final child = root.createChild(name: 'Child');
       final sibling = root.createChild(name: 'Sibling');
@@ -2370,7 +2403,9 @@ void main() {
       },
     );
 
-    test('child container disposal only disposes child scoped DependencyDisposable', () async {
+    test(
+        'child container disposal only disposes child scoped DependencyDisposable',
+        () async {
       final root = DependencyBox.main();
       final rootDisposable = _TestDisposable();
       root.addSingleton<_TestDisposable>(rootDisposable, key: 'root');
@@ -2463,7 +2498,9 @@ void main() {
     );
 
     // 3. Disposing one child detaches only that child and leaves its siblings intact.
-    test('3. disposing one child detaches only that child and leaves its siblings intact', () async {
+    test(
+        '3. disposing one child detaches only that child and leaves its siblings intact',
+        () async {
       final root = DependencyBox.main();
       final child1 = root.createChild(name: 'c1');
       final child2 = root.createChild(name: 'c2');
@@ -2547,7 +2584,9 @@ void main() {
     });
 
     // 6. Disposing a parent recursively disposes all descendants at arbitrary supported nesting depths.
-    test('6. disposing a parent recursively disposes all descendants at arbitrary supported nesting depths', () async {
+    test(
+        '6. disposing a parent recursively disposes all descendants at arbitrary supported nesting depths',
+        () async {
       final root = DependencyBox.main(name: 'root');
       var current = root;
       final chain = <DependencyBox>[];
@@ -2590,7 +2629,9 @@ void main() {
     });
 
     // 8. Disposing a parent with no children does not create or retain an empty Set.
-    test('8. disposing a parent with no children does not create or retain an empty Set', () async {
+    test(
+        '8. disposing a parent with no children does not create or retain an empty Set',
+        () async {
       final parent = DependencyBox.main() as DependencyBoxImpl;
       expect(parent.hasAllocatedChildren, isFalse);
 
@@ -2641,7 +2682,9 @@ void main() {
     );
 
     // 10. All remaining children are processed when one child's disposal fails.
-    test('10. all remaining children are processed when one child\'s disposal fails', () async {
+    test(
+        '10. all remaining children are processed when one child\'s disposal fails',
+        () async {
       final root = DependencyBox.main();
       final child1 = root.createChild(name: 'c1');
       final child2 = root.createChild(name: 'c2');
@@ -2671,7 +2714,9 @@ void main() {
     });
 
     // 11. The hierarchy and _children state remain consistent after disposal errors.
-    test('11. the hierarchy and _children state remain consistent after disposal errors', () async {
+    test(
+        '11. the hierarchy and _children state remain consistent after disposal errors',
+        () async {
       final root = DependencyBox.main() as DependencyBoxImpl;
       final child = root.createChild();
 
@@ -2709,7 +2754,9 @@ void main() {
     );
 
     // 13. Existing dependency lookup, registration, scoping, and disposal behavior remains compatible.
-    test('13. existing dependency lookup, registration, scoping, and disposal behavior remains compatible', () async {
+    test(
+        '13. existing dependency lookup, registration, scoping, and disposal behavior remains compatible',
+        () async {
       final root = DependencyBox.main(name: 'root');
       final child = root.createChild(name: 'child');
       final sibling = root.createChild(name: 'sibling');
@@ -2736,7 +2783,9 @@ void main() {
     });
 
     // 14. Creating or disposing containers after the parent enters a terminal lifecycle state follows the documented contract.
-    test('14. creating or disposing containers after parent enters terminal state follows contract', () async {
+    test(
+        '14. creating or disposing containers after parent enters terminal state follows contract',
+        () async {
       final root = DependencyBox.main();
       await root.dispose();
 
@@ -3343,12 +3392,12 @@ class _ReadmeApiClient {
 
 class _ReadmeProductionApiClient extends _ReadmeApiClient {
   _ReadmeProductionApiClient()
-    : super(const _ReadmeApiConfig('https://api.prod.example.com'));
+      : super(const _ReadmeApiConfig('https://api.prod.example.com'));
 }
 
 class _ReadmeMockApiClient extends _ReadmeApiClient {
   _ReadmeMockApiClient()
-    : super(const _ReadmeApiConfig('https://api.mock.example.com'));
+      : super(const _ReadmeApiConfig('https://api.mock.example.com'));
 }
 
 class _ReadmeUserRepository {

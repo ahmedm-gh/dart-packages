@@ -18,16 +18,16 @@ class EventBoxProvider extends StatefulWidget {
     super.key,
     required EventBox Function() create,
     required this.child,
-  }) : _create = create,
-       _value = null;
+  })  : _create = create,
+        _value = null;
 
   /// Creates a provider for an existing [value], which it never destroys.
   const EventBoxProvider.value({
     super.key,
     required EventBox value,
     required this.child,
-  }) : _create = null,
-       _value = value;
+  })  : _create = null,
+        _value = value;
 
   final EventBox Function()? _create;
   final EventBox? _value;
@@ -68,9 +68,8 @@ class EventBoxProvider extends StatefulWidget {
     final scope = listen
         ? context.dependOnInheritedWidgetOfExactType<_EventBoxScope>()
         : context
-                  .getElementForInheritedWidgetOfExactType<_EventBoxScope>()
-                  ?.widget
-              as _EventBoxScope?;
+            .getElementForInheritedWidgetOfExactType<_EventBoxScope>()
+            ?.widget as _EventBoxScope?;
     return scope?.box;
   }
 

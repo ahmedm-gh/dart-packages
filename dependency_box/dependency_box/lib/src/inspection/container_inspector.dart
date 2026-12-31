@@ -14,9 +14,8 @@ abstract final class ContainerInspector {
   ///
   /// Set [fromRoot] to `false` to capture only the subtree starting from [box].
   static ContainerSnapshot capture(DependencyBox box, {bool fromRoot = true}) {
-    final startBox = fromRoot
-        ? (box.root as DependencyBoxImpl)
-        : (box as DependencyBoxImpl);
+    final startBox =
+        fromRoot ? (box.root as DependencyBoxImpl) : (box as DependencyBoxImpl);
 
     final scopes = <ScopeSnapshot>[];
     final registrations = <RegistrationSnapshot>[];
@@ -133,9 +132,8 @@ abstract final class ContainerInspector {
 
       final currentInst = reg.currentInstance;
       final isCreated = currentInst != null;
-      final instanceType = isCreated
-          ? currentInst.runtimeType.toString()
-          : null;
+      final instanceType =
+          isCreated ? currentInst.runtimeType.toString() : null;
 
       registrations.add(
         RegistrationSnapshot(
@@ -177,9 +175,8 @@ abstract final class ContainerInspector {
           final reg = list[i];
           final currentInst = reg.currentInstance;
           final isCreated = currentInst != null;
-          final instanceType = isCreated
-              ? currentInst.runtimeType.toString()
-              : null;
+          final instanceType =
+              isCreated ? currentInst.runtimeType.toString() : null;
 
           registrations.add(
             RegistrationSnapshot(
@@ -214,14 +211,14 @@ abstract final class ContainerInspector {
   }
 
   static ({Type type, Object? key}) _extractId(Object id) => switch (id) {
-    BoxDependencyRef(:final type, :final key) => (type: type, key: key),
-    Type type => (type: type, key: null),
-    _ => (type: id.runtimeType, key: null),
-  };
+        BoxDependencyRef(:final type, :final key) => (type: type, key: key),
+        Type type => (type: type, key: null),
+        _ => (type: id.runtimeType, key: null),
+      };
 
   static String _formatId(Object id) => switch (_extractId(id)) {
-    (type: final type, key: final Object key) =>
-      '${type}_key_${key is String ? key : key.toString()}',
-    (type: final type, key: null) => '$type',
-  };
+        (type: final type, key: final Object key) =>
+          '${type}_key_${key is String ? key : key.toString()}',
+        (type: final type, key: null) => '$type',
+      };
 }

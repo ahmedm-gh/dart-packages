@@ -195,7 +195,7 @@ Flutter companion packages (e.g. `event_box_flutter`) must be as independent and
 - **Lowest workable constraints** (widgets-only packages). Set `environment.sdk` and `environment.flutter` to the oldest versions the code really needs (for example `>=3.0.0` / `>=3.10.0` when the core package needs Dart 3). The analyzer then enforces that language version, so newer syntax (dot shorthands from Dart 3.10, `_` wildcard parameters from Dart 3.7, null-aware elements from Dart 3.8) is reported as an error and must not be used. Prefer long-established Flutter APIs (for example `getElementForInheritedWidgetOfExactType` over the newer `getInheritedWidgetOfExactType`).
 - **Lints:** `include: package:flutter_lints/flutter.yaml` with `flutter_lints` as a dev dependency.
 - **DevTools friendly:** public widgets (and states holding meaningful values) override `debugFillProperties`, so the Widget Inspector shows their configuration.
-- **Formatting** still uses `dart format --language-version=latest` (pana checks the latest style; packages with a `>=3.0.0` floor formatted this way score 160/160).
+- **Formatting** uses plain `dart format .` (without `--language-version=latest`). `pana` runs `dart format --output=none --set-exit-if-changed` using the package's `environment.sdk` lower bound (short style for `<3.7`, tall style for `>=3.7`); using `--language-version=latest` on a package with a `<3.7` floor loses 10 points.
 
 ---
 
@@ -213,11 +213,11 @@ Before declaring any package ready or publishing, the following verification pip
 2. **Code Formatting**:
 
    ```bash
-   dart format --language-version=latest .
-   dart format --language-version=latest --output=none --set-exit-if-changed .
+   dart format .
+   dart format --output=none --set-exit-if-changed .
    ```
 
-   *Requirement*: 100% formatted according to standard Dart guidelines.
+   *Requirement*: 100% formatted matching the package's `environment.sdk` lower bound (do **not** pass `--language-version=latest`; `pana` enforces the style for the package's declared SDK floor).
 3. **Automated Tests**:
 
    ```bash
@@ -385,7 +385,7 @@ Before completing a task or submitting changes for a package:
 - [ ] `CHANGELOG.md` documents the changes for the version specified in `pubspec.yaml`.
 - [ ] `LICENSE` is present with the current year and author name (`AHMED M.`).
 - [ ] `dart analyze` reports **0 issues**.
-- [ ] `dart format` reports **0 files changed** (run `dart format --language-version=latest .`).
+- [ ] `dart format` reports **0 files changed** (run `dart format .`, without `--language-version=latest`).
 - [ ] `dart test` passes **100% of tests**.
 - [ ] `dart pub publish --dry-run` reports **0 warnings**.
 - [ ] No LaTeX math syntax (`$...$`) is used in any markdown documentation; use inline code (e.g. `O(1)`) and Unicode symbols (`→`, `×`) instead.

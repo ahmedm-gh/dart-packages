@@ -36,7 +36,7 @@ final class EventBoxClosedError extends EventBoxError {
 
   /// Creates an error for the rejected [operation].
   EventBoxClosedError(this.operation)
-    : super('Cannot ${operation.name} on a destroyed EventBox.');
+      : super('Cannot ${operation.name} on a destroyed EventBox.');
 }
 
 /// A handler registered with [EventBox.on] threw while handling [event], and
@@ -53,7 +53,7 @@ final class EventBoxListenerError extends EventBoxError {
 
   /// Creates an error for a handler of [event] that threw [cause].
   EventBoxListenerError(this.event, this.cause, this.causeStackTrace)
-    : super('A listener of ${event.logMessage} threw: $cause');
+      : super('A listener of ${event.logMessage} threw: $cause');
 }
 
 /// [EventBoxObserver.onEventBox] was called twice for the same event type on
@@ -70,9 +70,9 @@ final class EventBoxDuplicateHandlerError extends EventBoxError {
     required this.eventType,
     required this.observerType,
   }) : super(
-         'onEventBox<$eventType> was called multiple times on $observerType. '
-         'There should only be a single event handler per event type.',
-       );
+          'onEventBox<$eventType> was called multiple times on $observerType. '
+          'There should only be a single event handler per event type.',
+        );
 }
 
 /// An [EventBoxObserver] was garbage collected without calling
@@ -84,11 +84,11 @@ final class EventBoxLeakedSubscriptionsError extends EventBoxError {
 
   /// Creates an error for the leaked [subscriptionIds].
   EventBoxLeakedSubscriptionsError(List<int> subscriptionIds)
-    : subscriptionIds = List.unmodifiable(subscriptionIds),
-      super(
-        'Leaked ${subscriptionIds.length} subscription(s). '
-        'Call cancelEventBoxListeners() before the object is disposed.\n'
-        'Subscription(s) [${subscriptionIds.map((id) => '#$id').join(', ')}] '
-        'cancelled by finalizer.',
-      );
+      : subscriptionIds = List.unmodifiable(subscriptionIds),
+        super(
+          'Leaked ${subscriptionIds.length} subscription(s). '
+          'Call cancelEventBoxListeners() before the object is disposed.\n'
+          'Subscription(s) [${subscriptionIds.map((id) => '#$id').join(', ')}] '
+          'cancelled by finalizer.',
+        );
 }

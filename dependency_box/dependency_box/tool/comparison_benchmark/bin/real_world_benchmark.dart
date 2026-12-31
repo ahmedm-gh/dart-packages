@@ -838,8 +838,7 @@ void main() {
     final diffPercent = isMicros
         ? (((getIt.microsPerOp - box.microsPerOp) / getIt.microsPerOp) * 100.0)
         : (((getIt.nsPerOp - box.nsPerOp) / getIt.nsPerOp) * 100.0);
-    final winner =
-        (isMicros
+    final winner = (isMicros
             ? box.microsPerOp < getIt.microsPerOp
             : box.nsPerOp < getIt.nsPerOp)
         ? 'dependency_box is ${speedup.toStringAsFixed(2)}x faster (${diffPercent.toStringAsFixed(1)}% less time)'

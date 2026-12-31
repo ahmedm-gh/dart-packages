@@ -192,8 +192,8 @@ class EventBox {
     EventBoxLogger? logger,
     EventBoxErrorMapper? errorMapper,
     Iterable<EventBoxInterceptor> interceptors = const [],
-  }) : _log = _Log(logLevel, logger, errorMapper),
-       _interceptors = List.unmodifiable(interceptors);
+  })  : _log = _Log(logLevel, logger, errorMapper),
+        _interceptors = List.unmodifiable(interceptors);
 
   /// The effective minimum log level of this box.
   EventBoxLogLevel get logLevel => _log.level;

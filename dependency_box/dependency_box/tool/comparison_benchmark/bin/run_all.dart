@@ -53,10 +53,13 @@ Future<void> main(List<String> args) async {
   stdout.writeln(
     '\n>>> Step 3/4: Running Process-Isolated Cold-Start Benchmark...',
   );
-  final coldProc = await Process.start('dart', [
-    'run',
-    'bin/cold_start_benchmark.dart',
-  ], mode: ProcessStartMode.inheritStdio);
+  final coldProc = await Process.start(
+      'dart',
+      [
+        'run',
+        'bin/cold_start_benchmark.dart',
+      ],
+      mode: ProcessStartMode.inheritStdio);
   final coldExit = await coldProc.exitCode;
   if (coldExit != 0) exit(coldExit);
 

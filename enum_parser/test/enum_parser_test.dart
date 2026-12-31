@@ -416,7 +416,9 @@ void main() {
   });
 
   group('Normalization Collisions & Deterministic Resolution', () {
-    test('linear scan, EnumIndex, and parseList deterministically pick first match', () {
+    test(
+        'linear scan, EnumIndex, and parseList deterministically pick first match',
+        () {
       // 1. Linear scalar parse
       final linearMatch = EnumParser.parseLoose(
         'foo-bar',
@@ -541,7 +543,9 @@ void main() {
       );
     });
 
-    test('direct and indexed parsing yield identical results for unicode delimiter inputs', () {
+    test(
+        'direct and indexed parsing yield identical results for unicode delimiter inputs',
+        () {
       final inputs = [
         'pending\u00A0payment',
         'in\u2000progress',

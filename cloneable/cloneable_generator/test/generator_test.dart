@@ -13,7 +13,8 @@ void main() {
   group('CloneableGenerator Direct Tests', () {
     const generator = CloneableGenerator();
 
-    test('generateForAnnotatedElement produces expected mixin and interface', () async {
+    test('generateForAnnotatedElement produces expected mixin and interface',
+        () async {
       const source = '''
 library test_lib;
 
@@ -133,7 +134,9 @@ class Config with _\$ConfigCloneable {
       },
     );
 
-    test('generateForAnnotatedElement generates deep collection copies when enabled', () async {
+    test(
+        'generateForAnnotatedElement generates deep collection copies when enabled',
+        () async {
       const source = '''
 library test_lib;
 
@@ -262,7 +265,9 @@ enum MyEnum { a, b }
       },
     );
 
-    test('generateForAnnotatedElement produces extension when mixin is omitted (auto)', () async {
+    test(
+        'generateForAnnotatedElement produces extension when mixin is omitted (auto)',
+        () async {
       const source = '''
 library test_lib;
 
@@ -322,7 +327,9 @@ class CleanPerson {
       });
     });
 
-    test('generateForAnnotatedElement does not recognize short _\$Person as mixin (defaults to extension in auto)', () async {
+    test(
+        'generateForAnnotatedElement does not recognize short _\$Person as mixin (defaults to extension in auto)',
+        () async {
       const source = '''
 library test_lib;
 
@@ -359,7 +366,9 @@ class Person with _\$Person {
       });
     });
 
-    test('generateForAnnotatedElement supports custom methodName via @Cloneable(methodName: "clone")', () async {
+    test(
+        'generateForAnnotatedElement supports custom methodName via @Cloneable(methodName: "clone")',
+        () async {
       const source = '''
 library test_lib;
 
@@ -398,7 +407,9 @@ class Person with _\$PersonClone {
       });
     });
 
-    test('generateForAnnotatedElement produces only _\$PersonCopyWith when written', () async {
+    test(
+        'generateForAnnotatedElement produces only _\$PersonCopyWith when written',
+        () async {
       const source = '''
 library test_lib;
 
@@ -435,7 +446,9 @@ class Person with _\$PersonCopyWith {
       });
     });
 
-    test('generateForAnnotatedElement produces only _\$PersonCloneable when written', () async {
+    test(
+        'generateForAnnotatedElement produces only _\$PersonCloneable when written',
+        () async {
       const source = '''
 library test_lib;
 
@@ -525,7 +538,9 @@ class MissingMixinPerson {
       },
     );
 
-    test('generateForAnnotatedElement generates standalone extension without part of when part directive is omitted', () async {
+    test(
+        'generateForAnnotatedElement generates standalone extension without part of when part directive is omitted',
+        () async {
       const source = '''
 library test_lib;
 
@@ -571,7 +586,9 @@ class StandalonePerson {
       });
     });
 
-    test('generateForAnnotatedElement includes external library imports in standalone extension when part directive is omitted', () async {
+    test(
+        'generateForAnnotatedElement includes external library imports in standalone extension when part directive is omitted',
+        () async {
       await resolveSources(
         {
           'a|lib/external.dart': '''
@@ -626,7 +643,9 @@ class StandaloneOrder {
       );
     });
 
-    test('generateForAnnotatedElement accepts selective part "test_lib_cloneable.g.dart"', () async {
+    test(
+        'generateForAnnotatedElement accepts selective part "test_lib_cloneable.g.dart"',
+        () async {
       const source = '''
 library test_lib;
 
@@ -664,7 +683,9 @@ class Person with _\$PersonCloneable {
       });
     });
 
-    test('generateForAnnotatedElement accepts selective part "test_lib_copyWith.g.dart"', () async {
+    test(
+        'generateForAnnotatedElement accepts selective part "test_lib_copyWith.g.dart"',
+        () async {
       const source = '''
 library test_lib;
 
@@ -702,7 +723,9 @@ class Person with _\$PersonCopyWith {
       });
     });
 
-    test('generateForAnnotatedElement accepts selective part according to methodName "test_lib_clone.g.dart"', () async {
+    test(
+        'generateForAnnotatedElement accepts selective part according to methodName "test_lib_clone.g.dart"',
+        () async {
       const source = '''
 library test_lib;
 
@@ -738,7 +761,9 @@ class Person with _\$PersonClone {
       });
     });
 
-    test('Diagnostics: throws when strategy is mixin but part directive is missing', () async {
+    test(
+        'Diagnostics: throws when strategy is mixin but part directive is missing',
+        () async {
       const source = '''
 library test_lib;
 
@@ -818,7 +843,9 @@ class BadConstructorPerson with _\$BadConstructorPersonCloneable {
       });
     });
 
-    test('generateForAnnotatedElement generates private sentinel when sentinel is CloneableSentinel.private', () async {
+    test(
+        'generateForAnnotatedElement generates private sentinel when sentinel is CloneableSentinel.private',
+        () async {
       const source = '''
 library test_lib;
 
@@ -856,7 +883,9 @@ class Person with _\$PersonCloneable {
       });
     });
 
-    test('generateForAnnotatedElement uses prefix when package:cloneable is imported with prefix', () async {
+    test(
+        'generateForAnnotatedElement uses prefix when package:cloneable is imported with prefix',
+        () async {
       const source = '''
 library test_lib;
 
@@ -946,7 +975,9 @@ class PrefixedModel with _\$PrefixedModelCloneable {
       },
     );
 
-    test('generateForAnnotatedElement uses package sentinel when sentinel is CloneableSentinel.package', () async {
+    test(
+        'generateForAnnotatedElement uses package sentinel when sentinel is CloneableSentinel.package',
+        () async {
       const source = '''
 library test_lib;
 
@@ -1019,7 +1050,9 @@ class InactivePerson {
       },
     );
 
-    test('generateForAnnotatedElement ignores abstract/non-class elements when active is false without throwing', () async {
+    test(
+        'generateForAnnotatedElement ignores abstract/non-class elements when active is false without throwing',
+        () async {
       const source = '''
 library test_lib;
 
@@ -1050,7 +1083,9 @@ abstract class InactiveAbstractClass {
       });
     });
 
-    test('generateForAnnotatedElement respects whitelist via @Cloneable(fields: [...])', () async {
+    test(
+        'generateForAnnotatedElement respects whitelist via @Cloneable(fields: [...])',
+        () async {
       const source = '''
 library test_lib;
 
@@ -1105,7 +1140,9 @@ class User with _\$UserCloneable {
       });
     });
 
-    test('generateForAnnotatedElement ignores class when fields is explicitly empty (like active = false)', () async {
+    test(
+        'generateForAnnotatedElement ignores class when fields is explicitly empty (like active = false)',
+        () async {
       const source = '''
 library test_lib;
 
@@ -1157,7 +1194,9 @@ class InClassEmptyUser with _\$InClassEmptyUserCloneable {
       });
     });
 
-    test('generateForAnnotatedElement respects whitelist via in-class get cloneableFields => [...]', () async {
+    test(
+        'generateForAnnotatedElement respects whitelist via in-class get cloneableFields => [...]',
+        () async {
       const source = '''
 library test_lib;
 
@@ -1205,7 +1244,9 @@ class User with _\$UserCloneable {
       });
     });
 
-    test('generateForAnnotatedElement respects whitelist via in-class get copyWithFields => [...]', () async {
+    test(
+        'generateForAnnotatedElement respects whitelist via in-class get copyWithFields => [...]',
+        () async {
       const source = '''
 library test_lib;
 
@@ -1253,7 +1294,9 @@ class User with _\$UserCloneable {
       });
     });
 
-    test('generateForAnnotatedElement respects custom cloneableFieldsGetter in @Cloneable', () async {
+    test(
+        'generateForAnnotatedElement respects custom cloneableFieldsGetter in @Cloneable',
+        () async {
       const source = '''
 library test_lib;
 
@@ -1294,7 +1337,9 @@ class CustomUser with _\$CustomUserCloneable {
       });
     });
 
-    test('generateForAnnotatedElement respects whitelist via in-class strings and block body', () async {
+    test(
+        'generateForAnnotatedElement respects whitelist via in-class strings and block body',
+        () async {
       const source = '''
 library test_lib;
 
@@ -1339,7 +1384,9 @@ class StringUser with _\$StringUserCloneable {
       });
     });
 
-    test('Diagnostics: throws when fields are specified in both @Cloneable(fields: ...) and in-class getter', () async {
+    test(
+        'Diagnostics: throws when fields are specified in both @Cloneable(fields: ...) and in-class getter',
+        () async {
       const source = '''
 library test_lib;
 
@@ -1385,7 +1432,9 @@ class ConflictUser with _\$ConflictUserCloneable {
       });
     });
 
-    test('Diagnostics: throws when multiple in-class field whitelist getters are defined', () async {
+    test(
+        'Diagnostics: throws when multiple in-class field whitelist getters are defined',
+        () async {
       const source = '''
 library test_lib;
 
@@ -1431,7 +1480,9 @@ class MultiGetterUser with _\$MultiGetterUserCloneable {
       });
     });
 
-    test('Diagnostics: throws when cloneableFieldsGetter is specified but not found on class', () async {
+    test(
+        'Diagnostics: throws when cloneableFieldsGetter is specified but not found on class',
+        () async {
       const source = '''
 library test_lib;
 
@@ -1474,7 +1525,9 @@ class MissingGetterUser with _\$MissingGetterUserCloneable {
       });
     });
 
-    test('Diagnostics: throws when field in fields does not match any constructor parameter', () async {
+    test(
+        'Diagnostics: throws when field in fields does not match any constructor parameter',
+        () async {
       const source = '''
 library test_lib;
 
@@ -1518,7 +1571,9 @@ class TypoUser with _\$TypoUserCloneable {
       });
     });
 
-    test('Diagnostics: throws when in-class fields getter does not return a list literal', () async {
+    test(
+        'Diagnostics: throws when in-class fields getter does not return a list literal',
+        () async {
       const source = '''
 library test_lib;
 
@@ -1562,7 +1617,9 @@ class NonListUser with _\$NonListUserCloneable {
       });
     });
 
-    test('Diagnostics: throws when in-class fields list contains non-field identifier', () async {
+    test(
+        'Diagnostics: throws when in-class fields list contains non-field identifier',
+        () async {
       const source = '''
 library test_lib;
 
@@ -1606,7 +1663,9 @@ class InvalidElementUser with _\$InvalidElementUserCloneable {
       });
     });
 
-    test('generateForAnnotatedElement treats fields as regular field when in constructor', () async {
+    test(
+        'generateForAnnotatedElement treats fields as regular field when in constructor',
+        () async {
       const source = '''
 library test_lib;
 
@@ -1697,7 +1756,9 @@ class AliasedModel with _\$AliasedModelCloneable {
       },
     );
 
-    test('generateForAnnotatedElement produces empty string when output is inLibrary or inClass', () async {
+    test(
+        'generateForAnnotatedElement produces empty string when output is inLibrary or inClass',
+        () async {
       const source = '''
 library test_lib;
 
@@ -1790,7 +1851,9 @@ class CustomPerson with _CustomPersonCloneable {
       },
     );
 
-    test('generateForClass respects custom prefix with extension (standalone/no-part approach)', () async {
+    test(
+        'generateForClass respects custom prefix with extension (standalone/no-part approach)',
+        () async {
       const source = r'''
 library test_lib;
 
@@ -1891,7 +1954,9 @@ class PlainUser {
       });
     });
 
-    test('generateForClass respects empty prefix on mixin (prefix: "") without fallback', () async {
+    test(
+        'generateForClass respects empty prefix on mixin (prefix: "") without fallback',
+        () async {
       const source = r'''
 library test_lib;
 
@@ -1952,7 +2017,9 @@ class PlainUser with PlainUserCloneableMixin {
       });
     });
 
-    test('strategy mixin error message includes empty prefix recommendation without fallback', () async {
+    test(
+        'strategy mixin error message includes empty prefix recommendation without fallback',
+        () async {
       const source = r'''
 library test_lib;
 
@@ -2193,7 +2260,9 @@ class CustomSuffixPerson with _$CustomSuffixPersonCopyable {
       },
     );
 
-    test('generateForClass respects custom suffix with extension (standalone approach)', () async {
+    test(
+        'generateForClass respects custom suffix with extension (standalone approach)',
+        () async {
       const source = r'''
 library test_lib;
 
@@ -2301,7 +2370,9 @@ class GranularMixinUser with _MyMixGranularMixinUserSpecial {
       },
     );
 
-    test('generateForClass respects granular extension prefix and suffix overrides', () async {
+    test(
+        'generateForClass respects granular extension prefix and suffix overrides',
+        () async {
       const source = r'''
 library test_lib;
 
@@ -2544,7 +2615,9 @@ class InlineApproachUser {
       },
     );
 
-    test('generateForClass automatically detects inLibrary in annotation without explicit isInline param', () async {
+    test(
+        'generateForClass automatically detects inLibrary in annotation without explicit isInline param',
+        () async {
       const source = r'''
 library test_lib;
 
@@ -2775,7 +2848,9 @@ class ConflictedClass {
       },
     );
 
-    test('fieldsConflict merge combines fields from annotation and in-class getter', () async {
+    test(
+        'fieldsConflict merge combines fields from annotation and in-class getter',
+        () async {
       const source = '''
 library test_lib;
 
@@ -2866,7 +2941,9 @@ class InClassPreferenceClass {
       },
     );
 
-    test('fieldsConflict inAnnotation prefers annotation list over in-class getter', () async {
+    test(
+        'fieldsConflict inAnnotation prefers annotation list over in-class getter',
+        () async {
       const source = '''
 library test_lib;
 
@@ -3061,7 +3138,9 @@ class _PrivateUser {
       },
     );
 
-    test('Diagnostics: throws when private constructor is used with standalone output', () async {
+    test(
+        'Diagnostics: throws when private constructor is used with standalone output',
+        () async {
       const source = '''
 library test_lib;
 
@@ -3281,7 +3360,9 @@ class CustomClonerModel {
       });
     });
 
-    test('standalone output imports dart:typed_data only when needed and deepCopy is true', () async {
+    test(
+        'standalone output imports dart:typed_data only when needed and deepCopy is true',
+        () async {
       const sourceWithDeepCopy = '''
 library test_lib;
 

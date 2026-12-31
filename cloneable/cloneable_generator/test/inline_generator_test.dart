@@ -412,7 +412,9 @@ class Profile {
       },
     );
 
-    test('auto-injects mixin with empty prefix when strategy is CloneableStrategy.mixin and prefix is empty string', () async {
+    test(
+        'auto-injects mixin with empty prefix when strategy is CloneableStrategy.mixin and prefix is empty string',
+        () async {
       final pubspec = File(p.join(tempDir.path, 'pubspec.yaml'));
       pubspec.writeAsStringSync('''
 name: test_pkg
@@ -497,7 +499,9 @@ class Profile {
       },
     );
 
-    test('auto-injects generic mixin when strategy is CloneableStrategy.mixin on generic class', () async {
+    test(
+        'auto-injects generic mixin when strategy is CloneableStrategy.mixin on generic class',
+        () async {
       final pubspec = File(p.join(tempDir.path, 'pubspec.yaml'));
       pubspec.writeAsStringSync('''
 name: test_pkg
@@ -536,7 +540,9 @@ class Box<T> {
       );
     });
 
-    test('auto-injects mixin and part directive when strategy is CloneableStrategy.mixin with output CloneableOutput.part', () async {
+    test(
+        'auto-injects mixin and part directive when strategy is CloneableStrategy.mixin with output CloneableOutput.part',
+        () async {
       final pubspec = File(p.join(tempDir.path, 'pubspec.yaml'));
       pubspec.writeAsStringSync('''
 name: test_pkg
@@ -738,7 +744,9 @@ class CustomInlineUser {
       expect(updatedContent, isNot(contains('typedef')));
     });
 
-    test('supports inClass generation with copyWith inside class body without top-level typedef', () async {
+    test(
+        'supports inClass generation with copyWith inside class body without top-level typedef',
+        () async {
       final pubspec = File(p.join(tempDir.path, 'pubspec.yaml'));
       pubspec.writeAsStringSync('''
 name: test_pkg
@@ -781,7 +789,9 @@ class InClassUser {
       expect(updatedContent, contains('// cloneable:end (InClassUser)'));
     });
 
-    test('supports CloneableCleanup.remove eliminating @Cloneable, @CloneableField, and import when sentinel is private', () async {
+    test(
+        'supports CloneableCleanup.remove eliminating @Cloneable, @CloneableField, and import when sentinel is private',
+        () async {
       final pubspec = File(p.join(tempDir.path, 'pubspec.yaml'));
       pubspec.writeAsStringSync('''
 name: test_pkg
@@ -866,7 +876,9 @@ class PackageTarget {
       },
     );
 
-    test('supports CloneableCleanup.deactivate setting active: false in place while preserving fields and import', () async {
+    test(
+        'supports CloneableCleanup.deactivate setting active: false in place while preserving fields and import',
+        () async {
       final pubspec = File(p.join(tempDir.path, 'pubspec.yaml'));
       pubspec.writeAsStringSync('''
 name: test_pkg
@@ -912,7 +924,9 @@ class DeactivateTarget {
       expect(secondResult.updatedFiles, isEmpty);
     });
 
-    test('transition: switching from inClass to inLibrary removes in-class markers and members and generates top-level extension', () async {
+    test(
+        'transition: switching from inClass to inLibrary removes in-class markers and members and generates top-level extension',
+        () async {
       final pubspec = File(p.join(tempDir.path, 'pubspec.yaml'));
       pubspec.writeAsStringSync('''
 name: test_pkg
@@ -975,7 +989,9 @@ class TransitionTarget {
       );
     });
 
-    test('transition: switching from inLibrary to inClass removes top-level markers and injects in-class members', () async {
+    test(
+        'transition: switching from inLibrary to inClass removes top-level markers and injects in-class members',
+        () async {
       final pubspec = File(p.join(tempDir.path, 'pubspec.yaml'));
       pubspec.writeAsStringSync('''
 name: test_pkg
@@ -1031,7 +1047,9 @@ class LibToClassTarget {
       expect(r2Content, contains('LibToClassTarget _copyWith({'));
     });
 
-    test('transition: switching from part to inClass removes part directive, deletes part file, and generates in-class code', () async {
+    test(
+        'transition: switching from part to inClass removes part directive, deletes part file, and generates in-class code',
+        () async {
       final pubspec = File(p.join(tempDir.path, 'pubspec.yaml'));
       pubspec.writeAsStringSync('''
 name: test_pkg

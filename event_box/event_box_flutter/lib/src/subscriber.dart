@@ -24,11 +24,8 @@ void addSubscriberProperties<S extends Event>(
 ///
 /// Resolves the box (the widget's own, or the closest [EventBoxProvider]),
 /// re-subscribes when it changes, and defers events that arrive mid-frame.
-abstract class EventBoxSubscriberState<
-  W extends StatefulWidget,
-  S extends Event
->
-    extends State<W> {
+abstract class EventBoxSubscriberState<W extends StatefulWidget,
+    S extends Event> extends State<W> {
   /// The box passed to the widget, if any.
   EventBox? get explicitBox;
 

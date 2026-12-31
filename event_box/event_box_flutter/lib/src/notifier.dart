@@ -15,7 +15,7 @@ class EventValueNotifier<S extends Event> extends ChangeNotifier
   /// Starts from [initialValue], or else from the latest sticky event when
   /// [sticky] is `true`.
   EventValueNotifier(EventBox box, {bool sticky = false, S? initialValue})
-    : _value = initialValue ?? (sticky ? box.stickyEvent<S>() : null) {
+      : _value = initialValue ?? (sticky ? box.stickyEvent<S>() : null) {
     _sub = box.on<S>(_onEvent);
   }
 
@@ -48,5 +48,6 @@ extension EventBoxFlutterExtension on EventBox {
   EventValueNotifier<S> notifier<S extends Event>({
     bool sticky = false,
     S? initialValue,
-  }) => EventValueNotifier<S>(this, sticky: sticky, initialValue: initialValue);
+  }) =>
+      EventValueNotifier<S>(this, sticky: sticky, initialValue: initialValue);
 }

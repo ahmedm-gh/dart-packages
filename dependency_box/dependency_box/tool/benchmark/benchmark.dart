@@ -818,12 +818,14 @@ Future<void> main() async {
     final latencyStr = r.name.startsWith('11.')
         ? '${(r.nsPerOp / 1000000).toStringAsFixed(3)} ms/setup'.padLeft(10)
         : r.name.startsWith('12.')
-        ? '${(r.nsPerOp / 1000).toStringAsFixed(2)} µs/init'.padLeft(10)
-        : r.nsPerOp >= 1000000
-        ? '${(r.nsPerOp / 1000000).toStringAsFixed(3)} ms/op'.padLeft(10)
-        : r.nsPerOp >= 1000
-        ? '${(r.nsPerOp / 1000).toStringAsFixed(2)} µs/op'.padLeft(10)
-        : '${r.nsPerOp.toStringAsFixed(2)} ns/op'.padLeft(10);
+            ? '${(r.nsPerOp / 1000).toStringAsFixed(2)} µs/init'.padLeft(10)
+            : r.nsPerOp >= 1000000
+                ? '${(r.nsPerOp / 1000000).toStringAsFixed(3)} ms/op'
+                    .padLeft(10)
+                : r.nsPerOp >= 1000
+                    ? '${(r.nsPerOp / 1000).toStringAsFixed(2)} µs/op'
+                        .padLeft(10)
+                    : '${r.nsPerOp.toStringAsFixed(2)} ns/op'.padLeft(10);
     final nameStr = r.name.padRight(54);
 
     stdout.writeln(

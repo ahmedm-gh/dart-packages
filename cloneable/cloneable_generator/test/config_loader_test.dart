@@ -241,7 +241,9 @@ import 'package:cloneable/cloneable.dart';
       ConfigLoader.clearCache();
     });
 
-    test('class annotation @Cloneable overrides library @Cloneable.defaults settings', () async {
+    test(
+        'class annotation @Cloneable overrides library @Cloneable.defaults settings',
+        () async {
       const source = '''
 @Cloneable.defaults(
   strategy: CloneableStrategy.extension,
@@ -300,7 +302,9 @@ class CustomUser {
       });
     });
 
-    test('class-level partial affix preserves defaults and generates custom extension', () async {
+    test(
+        'class-level partial affix preserves defaults and generates custom extension',
+        () async {
       const source = '''
 library class_affix_lib;
 
@@ -335,7 +339,9 @@ class Device {
       });
     });
 
-    test('SSOT defaults sentinel is respected when CloneableNaming without sentinel is used on class', () async {
+    test(
+        'SSOT defaults sentinel is respected when CloneableNaming without sentinel is used on class',
+        () async {
       const source = r'''
 @Cloneable.defaults(
   sentinel: CloneableSentinel.private,

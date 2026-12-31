@@ -255,17 +255,17 @@ class CloneableNaming {
 
   @override
   int get hashCode => Object.hash(
-    method,
-    sentinel,
-    mixin,
-    extension,
-    file,
-    directory,
-    part,
-    standalone,
-    inLibrary,
-    inClass,
-  );
+        method,
+        sentinel,
+        mixin,
+        extension,
+        file,
+        directory,
+        part,
+        standalone,
+        inLibrary,
+        inClass,
+      );
 
   @override
   String toString() =>
@@ -458,8 +458,8 @@ class Cloneable {
     this.cloneableFieldsGetter,
     this.fieldsConflict,
     this.naming,
-  }) : output = CloneableOutput.inClass,
-       strategy = null;
+  })  : output = CloneableOutput.inClass,
+        strategy = null;
 
   /// Creates a [Cloneable] annotation configured for in-library code generation.
   ///
@@ -508,8 +508,8 @@ class Cloneable {
     this.cloneableFieldsGetter,
     this.fieldsConflict,
     this.naming,
-  }) : output = CloneableOutput.standalone,
-       strategy = CloneableStrategy.extension;
+  })  : output = CloneableOutput.standalone,
+        strategy = CloneableStrategy.extension;
 
   /// Programmatic setter to update default values at runtime (e.g. in test suites).
   static void setDefaults({
@@ -570,8 +570,8 @@ class CloneableDefaults extends Cloneable {
       super.activeness ??
       (super.active != null
           ? (super.active!
-                ? CloneableActiveness.active
-                : CloneableActiveness.inactive)
+              ? CloneableActiveness.active
+              : CloneableActiveness.inactive)
           : CloneableActiveness.active);
 
   /// Whether code generation is active by default.
@@ -631,17 +631,17 @@ class CloneableDefaults extends Cloneable {
 
   @override
   int get hashCode => Object.hash(
-    output,
-    strategy,
-    sentinel,
-    deepCopyCollections,
-    ignoreNull,
-    active,
-    activeness,
-    cleanup,
-    fieldsConflict,
-    naming,
-  );
+        output,
+        strategy,
+        sentinel,
+        deepCopyCollections,
+        ignoreNull,
+        active,
+        activeness,
+        cleanup,
+        fieldsConflict,
+        naming,
+      );
 
   @override
   String toString() =>

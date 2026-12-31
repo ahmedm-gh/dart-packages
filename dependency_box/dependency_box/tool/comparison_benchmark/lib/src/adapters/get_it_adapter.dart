@@ -18,18 +18,18 @@ class GetItAdapter extends BenchmarkAdapter {
 
   @override
   Set<DiCapability> get capabilities => {
-    DiCapability.singleton,
-    DiCapability.lazySingleton,
-    DiCapability.factory,
-    DiCapability.cachedWeakReferenceFactory,
-    DiCapability.interfaceMapping,
-    DiCapability.keyedNamedRegistration,
-    DiCapability.parameterizedFactory,
-    DiCapability.asyncSingleton,
-    DiCapability.stackBasedScopes,
-    DiCapability.targetedRemoval,
-    DiCapability.testOverrideReplacement,
-  };
+        DiCapability.singleton,
+        DiCapability.lazySingleton,
+        DiCapability.factory,
+        DiCapability.cachedWeakReferenceFactory,
+        DiCapability.interfaceMapping,
+        DiCapability.keyedNamedRegistration,
+        DiCapability.parameterizedFactory,
+        DiCapability.asyncSingleton,
+        DiCapability.stackBasedScopes,
+        DiCapability.targetedRemoval,
+        DiCapability.testOverrideReplacement,
+      };
 
   @override
   void reset() {

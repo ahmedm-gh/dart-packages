@@ -34,17 +34,17 @@ final class ContainerSnapshot {
 
   /// Serializes this snapshot into a JSON-compatible map.
   Map<String, dynamic> toJson() => {
-    'timestamp': timestamp.toIso8601String(),
-    'rootScope': rootScope.toJson(),
-    'scopes': scopes.map((s) => s.toJson()).toList(),
-    'registrations': registrations.map((r) => r.toJson()).toList(),
-    'diagnostics': diagnostics.map((d) => d.toJson()).toList(),
-    'stats': {
-      'totalRegistrations': totalRegistrations,
-      'totalInstantiated': totalInstantiated,
-      'scopeCount': scopes.length,
-    },
-  };
+        'timestamp': timestamp.toIso8601String(),
+        'rootScope': rootScope.toJson(),
+        'scopes': scopes.map((s) => s.toJson()).toList(),
+        'registrations': registrations.map((r) => r.toJson()).toList(),
+        'diagnostics': diagnostics.map((d) => d.toJson()).toList(),
+        'stats': {
+          'totalRegistrations': totalRegistrations,
+          'totalInstantiated': totalInstantiated,
+          'scopeCount': scopes.length,
+        },
+      };
 
   /// Encodes this snapshot as a JSON string.
   String toJsonString({bool pretty = false}) {
@@ -132,28 +132,28 @@ final class ScopeSnapshot {
 
   /// Serializes this scope snapshot into a JSON-compatible map.
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'name': name,
-    'depth': depth,
-    'isRoot': isRoot,
-    'isDisposed': isDisposed,
-    'parentId': parentId,
-    'childIds': childIds,
-    'directRegistrationCount': directRegistrationCount,
-  };
+        'id': id,
+        'name': name,
+        'depth': depth,
+        'isRoot': isRoot,
+        'isDisposed': isDisposed,
+        'parentId': parentId,
+        'childIds': childIds,
+        'directRegistrationCount': directRegistrationCount,
+      };
 
   /// Deserializes a [ScopeSnapshot] from a JSON map.
   factory ScopeSnapshot.fromJson(Map<String, dynamic> json) => ScopeSnapshot(
-    id: json['id'] as String? ?? 'unknown',
-    name: json['name'] as String? ?? '<unnamed>',
-    depth: (json['depth'] as num?)?.toInt() ?? 0,
-    isRoot: json['isRoot'] as bool? ?? false,
-    isDisposed: json['isDisposed'] as bool? ?? false,
-    parentId: json['parentId'] as String?,
-    childIds: (json['childIds'] as List<dynamic>? ?? []).cast<String>(),
-    directRegistrationCount:
-        (json['directRegistrationCount'] as num?)?.toInt() ?? 0,
-  );
+        id: json['id'] as String? ?? 'unknown',
+        name: json['name'] as String? ?? '<unnamed>',
+        depth: (json['depth'] as num?)?.toInt() ?? 0,
+        isRoot: json['isRoot'] as bool? ?? false,
+        isDisposed: json['isDisposed'] as bool? ?? false,
+        parentId: json['parentId'] as String?,
+        childIds: (json['childIds'] as List<dynamic>? ?? []).cast<String>(),
+        directRegistrationCount:
+            (json['directRegistrationCount'] as num?)?.toInt() ?? 0,
+      );
 }
 
 /// Represents the snapshot state of a single dependency registration.
@@ -232,24 +232,24 @@ final class RegistrationSnapshot {
 
   /// Serializes this registration snapshot into a JSON-compatible map.
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'typeName': typeName,
-    'key': key,
-    'lifetime': lifetime,
-    'paramType': paramType,
-    'scopeId': scopeId,
-    'scopeName': scopeName,
-    'scopeDepth': scopeDepth,
-    'isCreated': isCreated,
-    'isResolving': isResolving,
-    'isShadowed': isShadowed,
-    'isMulti': isMulti,
-    'multiResolution': multiResolution,
-    'multiIndex': multiIndex,
-    'multiTotal': multiTotal,
-    'instanceRuntimeType': instanceRuntimeType,
-    'dependencies': dependencies,
-  };
+        'id': id,
+        'typeName': typeName,
+        'key': key,
+        'lifetime': lifetime,
+        'paramType': paramType,
+        'scopeId': scopeId,
+        'scopeName': scopeName,
+        'scopeDepth': scopeDepth,
+        'isCreated': isCreated,
+        'isResolving': isResolving,
+        'isShadowed': isShadowed,
+        'isMulti': isMulti,
+        'multiResolution': multiResolution,
+        'multiIndex': multiIndex,
+        'multiTotal': multiTotal,
+        'instanceRuntimeType': instanceRuntimeType,
+        'dependencies': dependencies,
+      };
 
   /// Deserializes a [RegistrationSnapshot] from a JSON map.
   factory RegistrationSnapshot.fromJson(Map<String, dynamic> json) =>
@@ -270,8 +270,8 @@ final class RegistrationSnapshot {
         multiIndex: (json['multiIndex'] as num?)?.toInt(),
         multiTotal: (json['multiTotal'] as num?)?.toInt(),
         instanceRuntimeType: json['instanceRuntimeType'] as String?,
-        dependencies: (json['dependencies'] as List<dynamic>? ?? [])
-            .cast<String>(),
+        dependencies:
+            (json['dependencies'] as List<dynamic>? ?? []).cast<String>(),
       );
 }
 
@@ -303,12 +303,12 @@ final class DiagnosticNotice {
 
   /// Serializes this notice into a JSON-compatible map.
   Map<String, dynamic> toJson() => {
-    'severity': severity,
-    'title': title,
-    'message': message,
-    'relatedType': relatedType,
-    'relatedScope': relatedScope,
-  };
+        'severity': severity,
+        'title': title,
+        'message': message,
+        'relatedType': relatedType,
+        'relatedScope': relatedScope,
+      };
 
   /// Deserializes a [DiagnosticNotice] from a JSON map.
   factory DiagnosticNotice.fromJson(Map<String, dynamic> json) =>

@@ -75,10 +75,9 @@ final class CloneableGeneratorRunner {
   CloneableGeneratorRunner({
     DartFormatter? formatter,
     CloneableGenerator? generator,
-  }) : _formatter =
-           formatter ??
-           DartFormatter(languageVersion: DartFormatter.latestLanguageVersion),
-       _generator = generator ?? const CloneableGenerator();
+  })  : _formatter = formatter ??
+            DartFormatter(languageVersion: DartFormatter.latestLanguageVersion),
+        _generator = generator ?? const CloneableGenerator();
 
   /// Updates [content] with generated code blocks for the classes in [classCodeMap].
   ///
@@ -133,7 +132,7 @@ final class CloneableGeneratorRunner {
   ///
   /// Returns a record containing the list of updated and deleted file paths.
   Future<({List<String> updated, List<String> deleted})>
-  processResolvedUnitDetails({
+      processResolvedUnitDetails({
     required ResolvedUnitResult unitResult,
     required String filePath,
     bool inlineOnly = false,
@@ -189,8 +188,7 @@ final class CloneableGeneratorRunner {
     final cleanDefaultDir = (defaultDir != null && defaultDir.trim().isNotEmpty)
         ? '${p.normalize(defaultDir).replaceAll('\\', '/')}/'
         : '';
-    var targetPartFileName =
-        matchedPartName ??
+    var targetPartFileName = matchedPartName ??
         '$cleanDefaultDir$defaultFilePrefix${p.basenameWithoutExtension(filePath)}$cleanDefaultSuffix';
 
     final edits = <_FileEdit>[];
@@ -246,10 +244,10 @@ final class CloneableGeneratorRunner {
 
       final rawActiveness = annotationReader?.peek('activeness') != null
           ? switch (annotationReader!
-                .peek('activeness')!
-                .objectValue
-                .getField('index')
-                ?.toIntValue()) {
+              .peek('activeness')!
+              .objectValue
+              .getField('index')
+              ?.toIntValue()) {
               final index?
                   when index >= 0 &&
                       index < CloneableActiveness.values.length =>
@@ -341,19 +339,16 @@ final class CloneableGeneratorRunner {
           final mixinAffix = namingReader?.peek('mixin');
           final rawMixinPrefix = mixinAffix?.peek('prefix')?.stringValue;
           final rawMixinSuffix = mixinAffix?.peek('suffix')?.stringValue;
-          final defaultMixinPrefix =
-              astConfig?.mixin?.prefix ??
+          final defaultMixinPrefix = astConfig?.mixin?.prefix ??
               resolvedDefaults.mixin.prefix ??
               CloneableNaming.defaultMixin.prefix ??
               '';
-          final defaultMixinSuffix =
-              astConfig?.mixin?.suffix ??
+          final defaultMixinSuffix = astConfig?.mixin?.suffix ??
               resolvedDefaults.mixin.suffix ??
               CloneableNaming.defaultMixin.suffix ??
               '';
 
-          final isDefaultMixin =
-              mixinAffix != null &&
+          final isDefaultMixin = mixinAffix != null &&
               rawMixinPrefix == CloneableNaming.defaultMixin.prefix &&
               rawMixinSuffix == CloneableNaming.defaultMixin.suffix;
 
@@ -410,26 +405,22 @@ final class CloneableGeneratorRunner {
         if (output == CloneableOutput.part ||
             strategy == CloneableStrategy.mixin) {
           final namingReader = annotationReader?.peek('naming');
-          final directory =
-              namingReader?.peek('directory')?.stringValue ??
+          final directory = namingReader?.peek('directory')?.stringValue ??
               astConfig?.directory ??
               resolvedDefaults.directory;
           final fileAffix = namingReader?.peek('file');
           final rawFilePrefix = fileAffix?.peek('prefix')?.stringValue;
           final rawFileSuffix = fileAffix?.peek('suffix')?.stringValue;
-          final defaultFilePrefix =
-              astConfig?.file?.prefix ??
+          final defaultFilePrefix = astConfig?.file?.prefix ??
               resolvedDefaults.file.prefix ??
               CloneableNaming.defaultFile.prefix ??
               '';
-          final defaultFileSuffix =
-              astConfig?.file?.suffix ??
+          final defaultFileSuffix = astConfig?.file?.suffix ??
               resolvedDefaults.file.suffix ??
               CloneableNaming.defaultFile.suffix ??
               '';
 
-          final isDefaultFile =
-              fileAffix != null &&
+          final isDefaultFile = fileAffix != null &&
               rawFilePrefix == CloneableNaming.defaultFile.prefix &&
               rawFileSuffix == CloneableNaming.defaultFile.suffix;
 
@@ -440,9 +431,8 @@ final class CloneableGeneratorRunner {
               ? defaultFileSuffix
               : (rawFileSuffix ?? defaultFileSuffix);
 
-          final cleanSuffix = fileSuffix.endsWith('.dart')
-              ? fileSuffix
-              : '$fileSuffix.dart';
+          final cleanSuffix =
+              fileSuffix.endsWith('.dart') ? fileSuffix : '$fileSuffix.dart';
           final cleanDir = (directory != null && directory.trim().isNotEmpty)
               ? '${p.normalize(directory).replaceAll('\\', '/')}/'
               : '';
@@ -531,8 +521,7 @@ final class CloneableGeneratorRunner {
       }
 
       if (annotationReader != null || astConfig != null) {
-        final effectiveReader =
-            annotationReader ??
+        final effectiveReader = annotationReader ??
             ConstantReader(null); // safely handled via astConfig fallback
 
         final resolvedDefaults = ConfigLoader.resolveDefaults(
@@ -543,10 +532,10 @@ final class CloneableGeneratorRunner {
 
         final rawActiveness = annotationReader?.peek('activeness') != null
             ? switch (annotationReader!
-                  .peek('activeness')!
-                  .objectValue
-                  .getField('index')
-                  ?.toIntValue()) {
+                .peek('activeness')!
+                .objectValue
+                .getField('index')
+                ?.toIntValue()) {
                 final index?
                     when index >= 0 &&
                         index < CloneableActiveness.values.length =>
@@ -607,8 +596,7 @@ final class CloneableGeneratorRunner {
             CloneableCleanup.values[index],
           _ => astConfig?.cleanup ?? resolvedDefaults.cleanup,
         };
-        final shouldRemove =
-            cleanup == CloneableCleanup.remove &&
+        final shouldRemove = cleanup == CloneableCleanup.remove &&
             sentinel == CloneableSentinel.private;
         final shouldDeactivate = cleanup == CloneableCleanup.deactivate;
 
@@ -706,11 +694,9 @@ final class CloneableGeneratorRunner {
               }
               if (member is MethodDeclaration) {
                 final name = member.name.lexeme;
-                final isGeneratedMethod =
-                    name == '_copyWith' ||
+                final isGeneratedMethod = name == '_copyWith' ||
                     name == '_${resolvedDefaults.method}';
-                final isGeneratedGetter =
-                    member.isGetter &&
+                final isGeneratedGetter = member.isGetter &&
                     (name == 'copyWith' || name == resolvedDefaults.method) &&
                     member.toSource().contains('_copyWith');
                 if (isGeneratedMethod || isGeneratedGetter) {
@@ -1143,12 +1129,11 @@ final class CloneableGeneratorRunner {
           final uriStr = directive.uri.stringValue!;
           final partFilePath = p.normalize(p.join(p.dirname(filePath), uriStr));
           final partFile = File(partFilePath);
-          final isCloneablePart =
-              uriStr.contains('cloneable') ||
+          final isCloneablePart = uriStr.contains('cloneable') ||
               (partFile.existsSync() &&
                   partFile.readAsStringSync().contains(
-                    '// GENERATED CODE - DO NOT MODIFY BY HAND',
-                  ));
+                        '// GENERATED CODE - DO NOT MODIFY BY HAND',
+                      ));
           if (isCloneablePart) {
             var partEnd = directive.end;
             while (partEnd < content.length &&
@@ -1252,8 +1237,7 @@ final class CloneableGeneratorRunner {
         }
       }
       for (final edit in nonOverlappingEdits) {
-        updatedContent =
-            updatedContent.substring(0, edit.offset) +
+        updatedContent = updatedContent.substring(0, edit.offset) +
             edit.text +
             updatedContent.substring(edit.end);
       }
@@ -1311,9 +1295,8 @@ final class CloneableGeneratorRunner {
         if (!partFile.parent.existsSync()) {
           partFile.parent.createSync(recursive: true);
         }
-        final existingPartContent = partFile.existsSync()
-            ? partFile.readAsStringSync()
-            : null;
+        final existingPartContent =
+            partFile.existsSync() ? partFile.readAsStringSync() : null;
 
         if (existingPartContent != formattedPart) {
           await partFile.writeAsString(formattedPart);

@@ -26,16 +26,16 @@ class DependencyBoxImpl extends DependencyBox {
   Future<void>? _disposalFuture;
 
   DependencyBoxImpl({String? name})
-    : _parent = null,
-      _root = null,
-      _name = name,
-      _depth = 0;
+      : _parent = null,
+        _root = null,
+        _name = name,
+        _depth = 0;
 
   DependencyBoxImpl.child({required DependencyBox parent, String? name})
-    : _parent = parent as DependencyBoxImpl,
-      _root = parent.root,
-      _name = name,
-      _depth = parent.depth + 1 {
+      : _parent = parent as DependencyBoxImpl,
+        _root = parent.root,
+        _name = name,
+        _depth = parent.depth + 1 {
     _initChild();
   }
 
@@ -509,13 +509,14 @@ class DependencyBoxImpl extends DependencyBox {
 
   @override
   Iterable<Object> get registeredKeys => switch (_isDisposed) {
-    true => const [],
-    false => <Object>{
-      ..._container.keys,
-      if (_multiContainer case final multiContainer?) ...multiContainer.keys,
-      if (_parent case final parent?) ...parent.registeredKeys,
-    },
-  };
+        true => const [],
+        false => <Object>{
+            ..._container.keys,
+            if (_multiContainer case final multiContainer?)
+              ...multiContainer.keys,
+            if (_parent case final parent?) ...parent.registeredKeys,
+          },
+      };
 
   @override
   int get length => _container.length;
@@ -833,8 +834,7 @@ class DependencyBoxImpl extends DependencyBox {
     }
 
     final id = BoxDependencyRef.from<T>(key);
-    final existsLocally =
-        _container.containsKey(id) ||
+    final existsLocally = _container.containsKey(id) ||
         (_multiContainer?.containsKey(id) ?? false);
 
     if (scope == LookupScope.inherited || scope == LookupScope.local) {
@@ -924,8 +924,8 @@ class DependencyBoxImpl extends DependencyBox {
       // multi-registrations, key-resolution aliases); skip the set otherwise.
       final disposedInstances =
           (_container.length > 1 || _multiContainer != null)
-          ? Set<Object>.identity()
-          : null;
+              ? Set<Object>.identity()
+              : null;
 
       for (final reg in _container.values) {
         final inst = reg.currentInstance;
@@ -1053,9 +1053,8 @@ class DependencyBoxImpl extends DependencyBox {
 
       var current = _parent;
       while (current != null) {
-        final parentScope = current._name != null
-            ? "'${current._name}'"
-            : '<unnamed>';
+        final parentScope =
+            current._name != null ? "'${current._name}'" : '<unnamed>';
 
         for (final entry in current._container.entries) {
           if (current._multiContainer == null ||
@@ -1156,8 +1155,7 @@ class DependencyBoxImpl extends DependencyBox {
         for (final entry in inheritedEntries) {
           final idLabel = _formatId(entry.id);
           if (entry.isShadowed) {
-            final kind =
-                entry.singleReg?.kind ??
+            final kind = entry.singleReg?.kind ??
                 'Multi(${entry.multiList?.length ?? 0} items)';
             lines.add(
               _DiagnosticLine(
@@ -1253,24 +1251,24 @@ class DependencyBoxImpl extends DependencyBox {
   }
 
   static ({Type type, Object? key}) _extractId(Object id) => switch (id) {
-    BoxDependencyRef(:final type, :final key) => (type: type, key: key),
-    Type type => (type: type, key: null),
-    _ => (type: id.runtimeType, key: null),
-  };
+        BoxDependencyRef(:final type, :final key) => (type: type, key: key),
+        Type type => (type: type, key: null),
+        _ => (type: id.runtimeType, key: null),
+      };
 
   static String _formatId(Object id) => switch (_extractId(id)) {
-    (type: final type, key: final Object key) =>
-      '$type (key: ${key is String ? "'$key'" : key})',
-    (type: final type, key: null) => '$type',
-  };
+        (type: final type, key: final Object key) =>
+          '$type (key: ${key is String ? "'$key'" : key})',
+        (type: final type, key: null) => '$type',
+      };
 
   static Type _typeFromId(Object id) => _extractId(id).type;
 
   static String _formatInstance(Object? instance) => switch (instance) {
-    null => 'null',
-    String s => '"$s"',
-    _ => _safeToString(instance),
-  };
+        null => 'null',
+        String s => '"$s"',
+        _ => _safeToString(instance),
+      };
 
   static String _safeToString(Object instance) {
     try {
@@ -1292,23 +1290,23 @@ class DependencyBoxImpl extends DependencyBox {
       'Singleton' =>
         'Singleton (instance: ${_formatInstance(reg.currentInstance)})',
       'LazySingleton' => switch ((reg.isResolving, reg.currentInstance)) {
-        (true, _) => 'LazySingleton [resolving...]',
-        (false, final inst?) =>
-          'LazySingleton [initialized: ${_formatInstance(inst)}]',
-        _ => 'LazySingleton [uninitialized]',
-      },
+          (true, _) => 'LazySingleton [resolving...]',
+          (false, final inst?) =>
+            'LazySingleton [initialized: ${_formatInstance(inst)}]',
+          _ => 'LazySingleton [uninitialized]',
+        },
       'AsyncSingleton' => switch ((reg.isResolving, reg.currentInstance)) {
-        (true, _) => 'AsyncSingleton [resolving...]',
-        (false, final inst?) =>
-          'AsyncSingleton [initialized: ${_formatInstance(inst)}]',
-        _ => 'AsyncSingleton [uninitialized]',
-      },
+          (true, _) => 'AsyncSingleton [resolving...]',
+          (false, final inst?) =>
+            'AsyncSingleton [initialized: ${_formatInstance(inst)}]',
+          _ => 'AsyncSingleton [uninitialized]',
+        },
       'CachedFactory' => switch ((reg.isResolving, reg.currentInstance)) {
-        (true, _) => 'CachedFactory [resolving...]',
-        (false, final inst?) =>
-          'CachedFactory [cached: ${_formatInstance(inst)}]',
-        _ => 'CachedFactory [uninitialized/collected]',
-      },
+          (true, _) => 'CachedFactory [resolving...]',
+          (false, final inst?) =>
+            'CachedFactory [cached: ${_formatInstance(inst)}]',
+          _ => 'CachedFactory [uninitialized/collected]',
+        },
       final otherKind => otherKind,
     };
     return '$details$activeTag';

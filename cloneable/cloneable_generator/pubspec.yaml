@@ -1,6 +1,6 @@
 name: cloneable_generator
 description: Code generator for cloneable, creating strongly typed copyWith implementations with explicit null support
-version: 1.1.1
+version: 1.1.2
 repository: https://github.com/ahmedm-gh/dart-packages/tree/main/cloneable/cloneable_generator
 issue_tracker: https://github.com/ahmedm-gh/dart-packages/issues
 documentation: https://github.com/ahmedm-gh/dart-packages/tree/main/cloneable/cloneable_generator

@@ -1,3 +1,8 @@
+## 1.0.1
+
+- Reformatted package files with `dart format` matching the declared `environment.sdk` lower bound (`>=3.0.0`) to restore `160/160` pub points.
+- No functional or API changes.
+
 ## 1.0.0
 
 - Initial release.

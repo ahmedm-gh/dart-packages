@@ -7,11 +7,11 @@ import '../inspection/container_inspector.dart';
 import '../inspection/inspection_models.dart';
 
 /// Service extension handler callback signature for testing without Dart VM service.
-typedef ServiceExtensionCallback =
-    Future<developer.ServiceExtensionResponse> Function(
-      String method,
-      Map<String, String> parameters,
-    );
+typedef ServiceExtensionCallback = Future<developer.ServiceExtensionResponse>
+    Function(
+  String method,
+  Map<String, String> parameters,
+);
 
 /// Optional runtime integration that exposes [DependencyBox] inspection data
 /// via Dart VM Service extensions.
@@ -168,9 +168,8 @@ abstract final class DependencyBoxDevTools {
           return developer.ServiceExtensionResponse.result(
             jsonEncode({
               'timestamp': snapshot.timestamp.toIso8601String(),
-              'registrations': snapshot.registrations
-                  .map((r) => r.toJson())
-                  .toList(),
+              'registrations':
+                  snapshot.registrations.map((r) => r.toJson()).toList(),
             }),
           );
 
@@ -214,7 +213,8 @@ abstract final class DependencyBoxDevTools {
     return developer.ServiceExtensionResponse.result(
       jsonEncode({
         'status': 'empty',
-        'message': 'No DependencyBox containers currently registered for DevTools inspection.',
+        'message':
+            'No DependencyBox containers currently registered for DevTools inspection.',
         'timestamp': DateTime.now().toIso8601String(),
         'rootScope': ScopeSnapshot.empty.toJson(),
         'scopes': <dynamic>[],
@@ -223,7 +223,8 @@ abstract final class DependencyBoxDevTools {
           {
             'severity': 'info',
             'title': 'No Active Containers',
-            'message': 'No DependencyBox instances are currently registered with DependencyBoxDevTools.register(box).',
+            'message':
+                'No DependencyBox instances are currently registered with DependencyBoxDevTools.register(box).',
           },
         ],
         'stats': {

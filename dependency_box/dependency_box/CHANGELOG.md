@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.4
+
+- Reformatted package files with `dart format` matching the declared `environment.sdk` lower bound (`>=3.0.0`) to restore `160/160` pub points.
+- No functional or API changes.
+
 ## 1.2.3
 
 - Updated the `repository` and `documentation` links to the package's new location in the monorepo (`dependency_box/dependency_box`).

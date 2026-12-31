@@ -48,14 +48,14 @@ class EventBoxListener<S extends Event> extends StatefulWidget {
 
   /// A copy of this listener with [child]; used by [EventBoxMultiListener].
   EventBoxListener<S> _withChild(Widget child) => EventBoxListener<S>(
-    key: key,
-    onEvent: onEvent,
-    listenWhen: listenWhen,
-    sticky: sticky,
-    onError: onError,
-    box: box,
-    child: child,
-  );
+        key: key,
+        onEvent: onEvent,
+        listenWhen: listenWhen,
+        sticky: sticky,
+        onError: onError,
+        box: box,
+        child: child,
+      );
 
   @override
   State<EventBoxListener<S>> createState() => _EventBoxListenerState<S>();

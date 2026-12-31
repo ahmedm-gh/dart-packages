@@ -58,7 +58,7 @@ class BenchmarkSuiteRunner {
   final BenchmarkEnvironment environment;
 
   BenchmarkSuiteRunner({required this.adapters, required this.options})
-    : environment = BenchmarkEnvironment.detect(mode: options.executionMode);
+      : environment = BenchmarkEnvironment.detect(mode: options.executionMode);
 
   /// Executes the full suite of workloads and returns all results.
   Future<List<WorkloadExecutionResult>> runSuite({
@@ -82,9 +82,8 @@ class BenchmarkSuiteRunner {
 
       final dbMedian = result.adapterSeries['dependency_box']?.median ?? 0.0;
       final giMedian = result.adapterSeries['get_it']?.median ?? 0.0;
-      final speedupGi = giMedian > 0
-          ? (giMedian / dbMedian).toStringAsFixed(2)
-          : 'N/A';
+      final speedupGi =
+          giMedian > 0 ? (giMedian / dbMedian).toStringAsFixed(2) : 'N/A';
 
       final msg =
           '  -> dependency_box: ${dbMedian.toStringAsFixed(1)}ns/op | get_it: ${giMedian.toStringAsFixed(1)}ns/op (${speedupGi}x)';
@@ -337,9 +336,8 @@ class BenchmarkSuiteRunner {
     ];
 
     for (final cat in categories) {
-      final catResults = results
-          .where((r) => r.workload.category == cat)
-          .toList();
+      final catResults =
+          results.where((r) => r.workload.category == cat).toList();
       if (catResults.isEmpty) continue;
 
       buf.writeln('### ${_categoryTitle(cat)}');
@@ -393,9 +391,9 @@ class BenchmarkSuiteRunner {
   }
 
   static String _categoryTitle(WorkloadCategory cat) => switch (cat) {
-    WorkloadCategory.resolution => 'Resolution Workloads',
-    WorkloadCategory.registration => 'Registration & Container Setup',
-    WorkloadCategory.lifecycleAndScope => 'Lifecycle & Scoping Workloads',
-    WorkloadCategory.bulkAndScaling => 'Bulk & Scaling Workloads',
-  };
+        WorkloadCategory.resolution => 'Resolution Workloads',
+        WorkloadCategory.registration => 'Registration & Container Setup',
+        WorkloadCategory.lifecycleAndScope => 'Lifecycle & Scoping Workloads',
+        WorkloadCategory.bulkAndScaling => 'Bulk & Scaling Workloads',
+      };
 }

@@ -387,11 +387,9 @@ final class _AsyncSingletonRegistration<T extends Object, A>
     if (DependencyBoxConfig.isDebug &&
         currentChain != null &&
         currentChain.contains(id)) {
-      final cyclePath = [...currentChain, id]
-          .map((e) {
-            return e.toString();
-          })
-          .join(' -> ');
+      final cyclePath = [...currentChain, id].map((e) {
+        return e.toString();
+      }).join(' -> ');
       return Future<T>.error(
         DependencyBox.createError(
           'Circular dependency detected in async resolution: $cyclePath',
@@ -408,9 +406,8 @@ final class _AsyncSingletonRegistration<T extends Object, A>
     final completer = Completer<T>();
     _completer = completer;
 
-    final nextChain = DependencyBoxConfig.isDebug
-        ? [...?currentChain, id]
-        : null;
+    final nextChain =
+        DependencyBoxConfig.isDebug ? [...?currentChain, id] : null;
 
     Future<void> initialize() async {
       try {

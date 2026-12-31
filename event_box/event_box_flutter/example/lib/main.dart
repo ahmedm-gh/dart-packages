@@ -87,9 +87,9 @@ class ShopApp extends StatelessWidget {
       home: const ShopPage(),
       pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) =>
           PageRouteBuilder<T>(
-            settings: settings,
-            pageBuilder: (context, _, __) => builder(context),
-          ),
+        settings: settings,
+        pageBuilder: (context, _, __) => builder(context),
+      ),
     );
   }
 }
@@ -104,18 +104,18 @@ class ShopPage extends StatelessWidget {
       action:
           // Rebuilds only when the item count changes.
           EventBoxSelector<CartUpdated, int>(
-            sticky: true,
-            selector: (e) => e.items.length,
-            initialValue: 0,
-            builder: (context, count, _) => Button(
-              label: 'Cart ($count)',
-              onTap: () => Navigator.of(context).push(
-                PageRouteBuilder<void>(
-                  pageBuilder: (_, __, ___) => const CartPage(),
-                ),
-              ),
+        sticky: true,
+        selector: (e) => e.items.length,
+        initialValue: 0,
+        builder: (context, count, _) => Button(
+          label: 'Cart ($count)',
+          onTap: () => Navigator.of(context).push(
+            PageRouteBuilder<void>(
+              pageBuilder: (_, __, ___) => const CartPage(),
             ),
           ),
+        ),
+      ),
       // Side effects only: never rebuilds.
       body: EventBoxListener<ItemAdded>(
         onEvent: (context, e) => showToast(context, 'Added ${e.name}'),

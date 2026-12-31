@@ -1,6 +1,6 @@
 name: cloneable
 description: High-performance, strongly typed copyWith generator for Dart classes with explicit null support
-version: 1.1.1
+version: 1.1.2
 repository: https://github.com/ahmedm-gh/dart-packages/tree/main/cloneable/cloneable
 issue_tracker: https://github.com/ahmedm-gh/dart-packages/issues
 documentation: https://github.com/ahmedm-gh/dart-packages/tree/main/cloneable/cloneable

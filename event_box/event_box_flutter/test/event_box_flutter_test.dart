@@ -22,9 +22,9 @@ class LoggedOut extends AuthEvent {
 }
 
 Widget app(EventBox box, Widget child) => EventBoxProvider.value(
-  value: box,
-  child: Directionality(textDirection: TextDirection.ltr, child: child),
-);
+      value: box,
+      child: Directionality(textDirection: TextDirection.ltr, child: child),
+    );
 
 /// Emits [event] from its build method.
 class EmitOnBuild extends StatelessWidget {
@@ -165,11 +165,11 @@ void main() {
       final other = EventBox();
       addTearDown(other.destroy);
       Widget tree(EventBox b) => app(
-        b,
-        EventBoxBuilder<CartUpdated>(
-          builder: (_, e, __) => Text('${e?.items}'),
-        ),
-      );
+            b,
+            EventBoxBuilder<CartUpdated>(
+              builder: (_, e, __) => Text('${e?.items}'),
+            ),
+          );
 
       await tester.pumpWidget(tree(box));
       await tester.pumpWidget(tree(other));
@@ -594,9 +594,9 @@ void main() {
   group('diagnostics', () {
     /// The properties the DevTools inspector shows for [target].
     List<String> describe(Diagnosticable target) => [
-      for (final property in target.toDiagnosticsNode().getProperties())
-        if (!property.isFiltered(DiagnosticLevel.info)) property.toString(),
-    ];
+          for (final property in target.toDiagnosticsNode().getProperties())
+            if (!property.isFiltered(DiagnosticLevel.info)) property.toString(),
+        ];
 
     test('listener and multi-listener describe their settings', () {
       final listener = EventBoxListener<CartUpdated>(

@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.2] - 2026-12-31
+
+### Changed
+
+- Reformatted package files with `dart format` matching the declared `environment.sdk` lower bound (`>=3.5.0`) to restore `160/160` pub points.
+- No functional or API changes.
+
 ## [1.1.1] - 2026-11-30
 
 ### Changed

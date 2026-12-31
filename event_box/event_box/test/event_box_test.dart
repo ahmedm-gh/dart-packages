@@ -192,9 +192,9 @@ void main() {
         final done = Completer<void>();
         box.events<CartUpdated>().listen((_) => box.destroy());
         box.events<UserLoggedIn>().listen(
-          (_) => box.emit(const CartUpdated(0)),
-          onDone: done.complete,
-        );
+              (_) => box.emit(const CartUpdated(0)),
+              onDone: done.complete,
+            );
 
         expect(() => box.emit(const UserLoggedIn('a')), returnsNormally);
         await done.future;
@@ -325,11 +325,11 @@ void main() {
 
     test('errorMapper converts every reported error', () {
       EventBox.globalErrorMapper = (error) => switch (error) {
-        EventBoxClosedError(:final operation) => 'closed:${operation.name}',
-        EventBoxListenerError() => 'listener',
-        EventBoxDuplicateHandlerError() => 'duplicate',
-        EventBoxLeakedSubscriptionsError() => 'leak',
-      };
+            EventBoxClosedError(:final operation) => 'closed:${operation.name}',
+            EventBoxListenerError() => 'listener',
+            EventBoxDuplicateHandlerError() => 'duplicate',
+            EventBoxLeakedSubscriptionsError() => 'leak',
+          };
       box.destroy();
       box.emit(const CartUpdated(1));
 
